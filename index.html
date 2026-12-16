@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Hyperreal</title>
-<meta name="claude:search" content="Hyperreal, a pop art animation studio for logos, photos and short videos. Add several pictures or MP4 clips, threshold them to solid black and stamp them into trails of coloured echoes, like the Solitaire card cascade. Swap pictures, colours, animal prints and outlines on the beat, mirror everything in a kaleidoscope, pick a part of a song, export MP4 or PNG. White page with navy, hot pink, green and khaki, wide type and dot lettering. Also: music visualizer, VJ loop maker.">
+<title>DIGI POP</title>
+<meta name="claude:search" content="DIGI POP, a pop art animation studio for logos, photos and short videos. Add several pictures or MP4 clips, threshold them to solid black and stamp them into trails of coloured echoes, like the Solitaire card cascade. Swap pictures, colours, animal prints and outlines on the beat, mirror everything in a kaleidoscope, pick a part of a song, export MP4 or PNG. White page with navy, hot pink, green and khaki, wide type and dot lettering. Also: music visualizer, VJ loop maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css"></head><body><div id="app">
 <section id="stage" aria-label="Preview">
- <header><h1>Hyperreal</h1><label class="file big" for="file">Add</label><button id="shuffle">Shuffle</button><button id="undo" disabled>Undo</button></header>
+ <header><h1>DIGI POP</h1><label class="file big" for="file">Add</label><button id="shuffle">Shuffle</button><button id="undo" disabled>Undo</button></header>
  <div id="view"><canvas id="cv" width="1080" height="1080" role="img" aria-label="Animated preview. Drag to move the artwork, double click to centre it."></canvas><div id="busy" role="status" hidden></div></div>
  <div id="bar"><div class="ctl"><button id="play" aria-pressed="false">Play</button><button id="snd" aria-pressed="false">Sound</button></div>
   <canvas id="tl0" role="img" aria-label="Whole song. Drag the frame to move the part that is used."></canvas>
@@ -13,9 +13,12 @@
   <div class="ends"><div>Starts<b id="t-a"></b></div><div>Now<b id="t-n"></b></div><div>Ends<b id="t-b"></b></div><div>Part / song<b id="t-l"></b></div></div></div>
 </section>
 <input class="vh" id="file" type="file" multiple accept=".png,.jpg,.jpeg,.svg,.pdf,.webp,.gif,.mp4,.webm,.mov,.mp3,.wav,.m4a,image/*,video/*,audio/*,application/pdf">
-<input class="vh" id="filebg" type="file" accept="image/*" tabindex="-1" aria-label="Background image"><input class="vh" id="filetx" type="file" accept="image/*" tabindex="-1" aria-label="Texture image"><input class="vh" id="filepl" type="file" accept="image/*" tabindex="-1" aria-label="Photo for the palette">
+<input class="vh" id="prfile" type="file" accept=".json,application/json"><input class="vh" id="filebg" type="file" accept="image/*" tabindex="-1" aria-label="Background image"><input class="vh" id="filetx" type="file" accept="image/*" tabindex="-1" aria-label="Texture image"><input class="vh" id="filepl" type="file" accept="image/*" tabindex="-1" aria-label="Photo for the palette">
 <div id="panel"><nav id="tabs" role="tablist" aria-label="Settings"></nav>
- <section id="s-move"><h2 class="lab">Movement</h2><div class="row" id="pres"></div><div id="g-move"></div><button id="centre" class="wide gap">Back to the centre</button><p>You can also drag the artwork in the preview.</p></section>
+ <section id="s-move"><h2 class="lab">Movement</h2><div class="row" id="pres"></div>
+  <div class="box" id="mybox"><h3>My presets</h3><form id="prf"><label class="vh" for="prn">Preset name</label><input class="in" id="prn" maxlength="40" placeholder="Name this look" autocomplete="off"><button id="prs">Save</button></form>
+   <p id="prm" role="status"></p><ul id="prl"></ul>
+   <div class="row"><button id="prx">Download all</button><label class="file" for="prfile">Load from a file</label></div></div><div id="g-move"></div><button id="centre" class="wide gap">Back to the centre</button><p>You can also drag the artwork in the preview.</p></section>
  <section id="s-art"><h2 class="lab">Artwork</h2>
   <label class="file big wide" for="file">Add images or videos</label>
   <div id="paste" contenteditable="true" role="textbox" aria-label="Paste an image here" data-ph="Or paste an image here"></div>

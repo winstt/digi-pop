@@ -1,6 +1,6 @@
 # Plan, version 2
 
-- [x] Name back to Hyperreal, look taken from flextag-web, coloured slider nodes kept
+- [x] Name DIGI POP, look taken from flextag-web, coloured slider nodes kept
 - [x] Several pictures and videos that take turns, each with its own threshold and colours
 - [x] Short looping clip from an MP4, with the video's sound or a song
 - [x] Paste, drop from other pages, drag the artwork in the preview
@@ -10,6 +10,8 @@
 - [x] Circle movement
 - [x] Kaleidoscope and other mirror effects
 - [x] Timeline with the whole song and the enlarged part with exact start and end
+
+- [x] Saved presets, with download and load from a file
 
 ## Possible next steps
 

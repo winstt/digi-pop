@@ -85,3 +85,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 @media(max-width:480px){#bar .ctl button{font-size:11px;padding:0 8px;min-height:40px}.ends div:nth-child(4){display:none}.ends{grid-template-columns:repeat(3,auto)}}
 output,.ends b,#busy{-webkit-text-stroke:.035em currentColor}
 @media(max-width:480px){h1{font-size:13px;padding:5px 10px 7px 4px}#stage header{flex-wrap:nowrap;padding:8px 10px;gap:5px}#stage header :is(button,.file){font-size:10px;padding:0 7px}.big.file{font-size:16px!important}}
+/* saved presets */
+#prf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#prf .in{margin:0}
+#prl{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}#prl:empty{display:none}#prl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#prl button:first-child{justify-content:flex-start;padding:0 10px 0 0;text-transform:none;text-align:left;overflow-wrap:anywhere}#prl canvas,#prl img{width:52px;height:52px;object-fit:cover;flex:none;border-right:2px solid var(--navy);background:#fff}

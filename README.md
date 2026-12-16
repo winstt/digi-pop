@@ -1,4 +1,4 @@
-# Hyperreal
+# DIGI POP
 
 Pop art animation studio for logos, photos, short videos and songs. Everything runs in the browser; uploaded files are never sent anywhere.
 
@@ -8,10 +8,11 @@ Pop art animation studio for logos, photos, short videos and songs. Everything r
 - Holds several pictures and clips and switches between them on the beat, by time or by echo, each with its own threshold and colours
 - Loops a clip of up to 30 seconds from a video, thresholded, with its own sound or a song
 - Cuts out a face, a person or object, or a plain background
-- Moves in seven looks: Hyperreal, Solitaire, Circle, Bounce, Tunnel, Wave, Orbit
+- Moves in seven looks: DIGI POP, Solitaire, Circle, Bounce, Tunnel, Wave, Orbit
 - Alternates patterns, pattern colours, outlines, front colours and background colours
 - Mirrors the picture: kaleidoscope, halves, corners, flower, tiles, endless centre
 - Follows the bass, mids and highs of a chosen part of the song
+- Saves your own presets, and moves them between browsers as a file
 - Exports MP4 video and PNG stills
 
 ## Run it

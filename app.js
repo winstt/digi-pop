@@ -12,7 +12,7 @@ const DEF={items:[],swap:'beat',swapN:4,swapRand:false,
  sound:'beat',start:0,len:15,shape:'1:1',res:'1080',fps:'60'};
 const ITEM={cut:'none',thr:128,detail:0,blur:0,invert:false,solid:false,paper:false,cm:'shared',cols:['#ff3098','#ffd400','#00ce65'],iink:'#000000',vs:0,vl:5};
 const PRE={
- Hyperreal:{path:'zigzag',trail:44,gap:5,fade:0,tail:0,size:46,speed:40,travel:60,between:true},
+ 'DIGI POP':{path:'zigzag',trail:44,gap:5,fade:0,tail:0,size:46,speed:40,travel:60,between:true},
  Solitaire:{path:'solitaire',trail:INF,gap:3,fade:0,tail:0,size:30,speed:50,travel:100,between:false},
  Circle:{path:'circle',trail:72,gap:3,fade:0,tail:0,size:32,speed:45,travel:90,between:true},
  Bounce:{path:'bounce',trail:60,gap:3,fade:30,tail:-35,size:34,speed:45,travel:100,between:true},
@@ -117,6 +117,28 @@ $('panel').addEventListener('input',e=>{const t=e.target,i=t.id;if(t.type==='ran
 $('panel').addEventListener('change',e=>{const t=e.target;gest=0;if(t.type==='checkbox')set({[t.id]:t.checked});else if(t.id==='cut')pickCut(t.value);else if(t.tagName==='SELECT'&&(t.id in S||t.id in ITEM))set({[t.id]:t.value})});
 $('pals').onclick=e=>{const b=e.target.closest('button');if(b)set({colors:[...PALS[b.dataset.i]]})};
 $('pres').onclick=e=>{const b=e.target.closest('button');if(b){set({...PRE[b.dataset.p]});frame0()}};
+/* ---------- saved presets: every setting of the look, without the artwork and the song ---------- */
+const MYK=Object.keys(DEF).filter(k=>!['items','sound','start','len','res','fps'].includes(k));let MY=[],mine=null;
+function cleanLook(q){const o={};if(!q||typeof q!=='object')return null;const F=Object.fromEntries(FIELDS.map(f=>[f[0],f]));let n=0;
+ for(const k of MYK){const d=DEF[k],v=q[k],f=F[k];let ok=false,r=v;
+  if(Array.isArray(d)){if(Array.isArray(v)){r=k==='texs'||k==='ltexs'?TEX.map(t=>t[0]).filter(t=>v.includes(t)):v.filter(hex).slice(0,10);ok=r.length>0||k==='texs'||k==='ltexs'}}
+  else if(f?.[2]==='r'){ok=Number.isFinite(v);r=clamp(v,f[3],f[4])}else if(f?.[2]==='s')ok=f[3].some(p=>p[0]===v);else if(typeof d==='boolean')ok=typeof v==='boolean';else if(typeof d==='number'){ok=Number.isFinite(v);r=clamp(v,-.6,.6)}else ok=hex(v);
+  if(ok)n++;o[k]=ok?r:Array.isArray(d)?[...d]:d}return n?o:null}
+function myRead(){try{const a=JSON.parse(localStorage.getItem('hyper-presets')||'[]');MY=myClean(a)}catch{}}
+const myClean=a=>(Array.isArray(a)?a:[]).map(p=>{const look=cleanLook(p?.look),name=String(p?.name||'').trim().slice(0,40);return look&&name?{name,look,pic:/^data:image\/(jpeg|png);base64,[\w+/=]{1,40000}$/.test(p.pic)?p.pic:''}:null}).filter(Boolean).slice(0,200);
+function myWrite(t){let ok=true;try{localStorage.setItem('hyper-presets',JSON.stringify(MY))}catch{ok=false}myShow();$('prm').textContent=ok?t:'This browser did not keep the preset. Download it as a file so you do not lose it.'}
+function myShow(){if(!mine){mine=true;myRead()}$('prx').disabled=!MY.length;
+ $('prl').replaceChildren(...MY.map(p=>{const li=document.createElement('li'),b=document.createElement('button'),x=document.createElement('button'),s=document.createElement('span');b.type=x.type='button';if(p.pic){const i=new Image();i.src=p.pic;i.alt='';b.append(i)}s.textContent=p.name;b.append(s);b.setAttribute('aria-label','Use preset '+p.name);x.textContent='Delete';x.setAttribute('aria-label','Delete preset '+p.name);
+  b.onclick=()=>{set(structuredClone(p.look));frame0();$('prn').value=p.name;$('prm').textContent='Using “'+p.name+'”. Save again under this name to replace it.'};
+  x.onclick=()=>{if(!x.dataset.y){x.dataset.y=1;x.textContent='Sure?';setTimeout(()=>{delete x.dataset.y;x.textContent='Delete'},3000);return}myRead();MY=MY.filter(q=>q.name!==p.name);myWrite('Deleted “'+p.name+'”.');$('prn').focus()};li.append(b,x);return li}))}
+function myPic(){try{const c=document.createElement('canvas'),g=c.getContext('2d'),m=Math.min(cv.width,cv.height);c.width=c.height=104;g.fillStyle='#fff';g.fillRect(0,0,104,104);g.imageSmoothingQuality='high';g.drawImage(cv,(cv.width-m)/2,(cv.height-m)/2,m,m,0,0,104,104);return c.toDataURL('image/jpeg',.8)}catch{return''}}
+$('prf').onsubmit=e=>{e.preventDefault();myRead();let n=$('prn').value.trim().slice(0,40);if(!n){let i=1;while(MY.some(p=>p.name==='Preset '+i))i++;n='Preset '+i}
+ const p={name:n,look:structuredClone(Object.fromEntries(MYK.map(k=>[k,S[k]]))),pic:myPic()},i=MY.findIndex(q=>q.name.toLowerCase()===n.toLowerCase());if(i<0&&MY.length>=200){$('prm').textContent='There is room for 200 presets. Delete one first.';return}if(i<0)MY.unshift(p);else MY[i]=p;$('prn').value=n;
+ myWrite((i<0?'Saved “':'Replaced “')+n+'”.'+(S.bg==='image'||S.texs.includes('own')||S.ltexs.includes('own')?' Your own background or pattern image is not part of the preset.':''))};
+$('prx').onclick=async()=>{myRead();if(MY.length)$('prm').textContent=await give(new Blob([JSON.stringify({app:'digi-pop',presets:MY},null,1)],{type:'application/json'}),'digi-pop-presets.json')};
+$('prfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let a=[];try{a=myClean(JSON.parse(await f.text()).presets)}catch{}if(!a.length){$('prm').textContent='No presets found in '+f.name+'. Choose a file made with “Download all”.';return}
+ myRead();let n=0;for(const p of a){if(MY.length>=200)break;if(MY.some(q=>q.name===p.name&&JSON.stringify(q.look)===JSON.stringify(p.look)))continue;let m=p.name,i=2;while(MY.some(q=>q.name.toLowerCase()===m.toLowerCase()))m=p.name.slice(0,35)+' '+i++;MY.push({...p,name:m});n++}myWrite(n?n+(n>1?' presets':' preset')+' added from '+f.name+'.':'You already have all the presets in '+f.name+'.')};
+for(const[n,v] of[['focus','3px solid #ff3098'],['blur','']])$('prfile').addEventListener(n,()=>document.querySelector('label[for=prfile]').style.outline=v);
 $('centre').onclick=()=>set({ox:0,oy:0});
 const doUndo=()=>{if(!undo.length)return;const o=S;S=undo.pop();gest=0;if(!S.items.some(t=>t.id===sel))sel=S.items[0]?.id;after(o)};$('undo').onclick=doUndo;
 $('reset').onclick=()=>{const{items,sound,start,len,...d}=DEF;set({...d,items:S.items.map(t=>({...t,...ITEM,...AS.get(t.id)?.auto,vs:t.vs,vl:t.vl}))});frame0()};
@@ -403,7 +425,7 @@ async function give(blob,filename){
  if(dlAsked){if(!dl)return'Saving is not available in this view yet. Wait a moment and try again, or open this page on claude.ai.';
   try{await dl.save({filename,data:blob});return'Saved '+filename}catch(e){return e?.code==='declined'?'Not saved. You can save it again any time.':e?.code==='rate_limited'?'Too many saves at once. Wait a few seconds and try again.':'This file could not be saved here ('+(e?.code||'unknown')+').'}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return'Saved '+filename}
-const base=()=>((S.items.length>1?'mix':AS.get(S.items[0]?.id)?.name||'logo').replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'logo')+'-hyperreal';
+const base=()=>((S.items.length>1?'mix':AS.get(S.items[0]?.id)?.name||'logo').replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'logo')+'-digi-pop';
 const note=t=>{$('prog').hidden=false;$('meter').hidden=$('stop').hidden=!busy;$('ptx').textContent=t};
 $('png').onclick=async()=>{if(busy)return;if(dirty)build();if(!sim)return;const[W,H]=dims(S.res),c=new OffscreenCanvas(W,H);new Painter(W,H,S,sim).draw(c.getContext('2d'),Math.floor(pos));note(await give(await c.convertToBlob({type:'image/png'}),base()+'.png'))};
 const mc=new MessageChannel();let wake=null;mc.port1.onmessage=()=>wake?.();const breathe=()=>new Promise(r=>{wake=r;mc.port2.postMessage(0)});
@@ -461,9 +483,10 @@ $('paste').addEventListener('input',()=>$('paste').textContent='');
 let dep=0;addEventListener('dragenter',e=>{e.preventDefault();dep++;$('drop').hidden=false});addEventListener('dragleave',()=>{if(--dep<=0){dep=0;$('drop').hidden=true}});addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dep=0;$('drop').hidden=true;grabData(e.dataTransfer)});
 
+const hex=c=>/^#[0-9a-f]{6}$/i.test(c);
 async function start(d){
  let sv=d?.S;if(!sv)try{sv=JSON.parse(localStorage.getItem('hyper-2'))}catch{}
- const hex=c=>/^#[0-9a-f]{6}$/i.test(c),same=(a,b)=>typeof a===typeof b&&Array.isArray(a)===Array.isArray(b),fix=(q,D)=>{const o={...D};if(q&&typeof q==='object')for(const k in D)if(same(q[k],D[k]))o[k]=q[k];for(const k of['colors','lines','texCs','bgcs','cols'])if(k in D){o[k]=o[k].filter(hex);if(!o[k].length)o[k]=[...D[k]]}return o};
+ const same=(a,b)=>typeof a===typeof b&&Array.isArray(a)===Array.isArray(b),fix=(q,D)=>{const o={...D};if(q&&typeof q==='object')for(const k in D)if(same(q[k],D[k]))o[k]=q[k];for(const k of['colors','lines','texCs','bgcs','cols'])if(k in D){o[k]=o[k].filter(hex);if(!o[k].length)o[k]=[...D[k]]}return o};
  S=fix(sv,DEF);for(const k of['texs','ltexs'])S[k]=S[k].filter(t=>TEX.some(q=>q[0]===t));const want=S.items.filter(t=>t&&typeof t.id==='string').map(t=>({...fix(t,ITEM),id:t.id}));S.items=[];
  let old,fs,fb,ft,files=[];try{[old,fs,fb,ft,...files]=await Promise.race([Promise.all(['art','song','bg','tex',...want.map(t=>'it:'+t.id)].map(k=>db(s=>s.get(k)))),new Promise((_,n)=>setTimeout(n,2500))])}catch{}
  for(const[k,f] of[['bg',fb],['own',ft]])if(f)try{IM[k]=await pic(f)}catch{}thumb();
@@ -471,7 +494,7 @@ async function start(d){
  for(const[i,t] of want.entries())try{if(t.id==='sample')AS.set(t.id,await sample());else if(files[i])AS.set(t.id,await open(files[i]));else continue;S.items.push(t)}catch{}
  if(!S.items.length&&old&&!want.length)try{const A=await open(old);AS.set('old',A);S.items=[{...ITEM,...A.auto,id:'old'}];db(s=>s.put(old,'it:old')).catch(()=>{})}catch{}
  if(!S.items.length){const A=await sample();AS.set('sample',A);S.items=[{...ITEM,...A.auto,id:'sample'}]}
- sel=S.items[0].id;if(S.sound!=='beat'||fs)if(fs)try{await loadSong(fs)}catch{}
+ myShow();sel=S.items[0].id;if(S.sound!=='beat'||fs)if(fs)try{await loadSong(fs)}catch{}
  await pickSound(S.sound,true);sync();prev();requestAnimationFrame(tick);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setPlay(true);
  for(const t of S.items){const A=AS.get(t.id);if(A.vid)clip(t.id);else if(t.cut==='face'||t.cut==='subject')cutNow(t.id)}
  db(s=>{const q=s.getAllKeys();q.onsuccess=()=>{for(const k of q.result)if(String(k).startsWith('it:')&&!S.items.some(t=>'it:'+t.id===k))s.delete(k)}}).catch(()=>{})}

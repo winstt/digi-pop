@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hyperreal</title>
+<meta name="claude:search" content="Hyperreal, a pop art animation studio for logos, photos and short videos. Add several pictures or MP4 clips, threshold them to solid black and stamp them into trails of coloured echoes, like the Solitaire card cascade. Swap pictures, colours, animal prints and outlines on the beat, mirror everything in a kaleidoscope, pick a part of a song, export MP4 or PNG. White page with navy, hot pink, green and khaki, wide type and dot lettering. Also: music visualizer, VJ loop maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css"></head><body><div id="app">
+<section id="stage" aria-label="Preview">
+ <header><h1>Hyperreal</h1><label class="file big" for="file">Add</label><button id="shuffle">Shuffle</button><button id="undo" disabled>Undo</button></header>
+ <div id="view"><canvas id="cv" width="1080" height="1080" role="img" aria-label="Animated preview. Drag to move the artwork, double click to centre it."></canvas><div id="busy" role="status" hidden></div></div>
+ <div id="bar"><div class="ctl"><button id="play" aria-pressed="false">Play</button><button id="snd" aria-pressed="false">Sound</button></div>
+  <canvas id="tl0" role="img" aria-label="Whole song. Drag the frame to move the part that is used."></canvas>
+  <canvas id="tl1" role="img" aria-label="The chosen part, enlarged. Drag the two handles to set where it starts and ends."></canvas>
+  <div class="ends"><div>Starts<b id="t-a"></b></div><div>Now<b id="t-n"></b></div><div>Ends<b id="t-b"></b></div><div>Part / song<b id="t-l"></b></div></div></div>
+</section>
+<input class="vh" id="file" type="file" multiple accept=".png,.jpg,.jpeg,.svg,.pdf,.webp,.gif,.mp4,.webm,.mov,.mp3,.wav,.m4a,image/*,video/*,audio/*,application/pdf">
+<input class="vh" id="filebg" type="file" accept="image/*" tabindex="-1" aria-label="Background image"><input class="vh" id="filetx" type="file" accept="image/*" tabindex="-1" aria-label="Texture image"><input class="vh" id="filepl" type="file" accept="image/*" tabindex="-1" aria-label="Photo for the palette">
+<div id="panel"><nav id="tabs" role="tablist" aria-label="Settings"></nav>
+ <section id="s-move"><h2 class="lab">Movement</h2><div class="row" id="pres"></div><div id="g-move"></div><button id="centre" class="wide gap">Back to the centre</button><p>You can also drag the artwork in the preview.</p></section>
+ <section id="s-art"><h2 class="lab">Artwork</h2>
+  <label class="file big wide" for="file">Add images or videos</label>
+  <div id="paste" contenteditable="true" role="textbox" aria-label="Paste an image here" data-ph="Or paste an image here"></div>
+  <p>PNG, JPEG, SVG, PDF, MP4. Drop files or pictures from another page anywhere, or press Ctrl+V. Files stay in this browser.</p>
+  <p id="msg" class="msg" role="status" hidden></p>
+  <div id="strip"></div>
+  <div id="swapbox"><h3>Switching between them</h3><div id="g-swap"></div></div>
+  <div class="box"><h3 id="itname"></h3><div class="row"><button id="itl" aria-label="Move earlier">Earlier</button><button id="itr" aria-label="Move later">Later</button><button id="itx">Remove</button></div>
+   <div id="vidbox"><h3>Clip from the video</h3><div id="g-vid"></div><button id="vsnd" class="wide gap">Use the sound of this video</button></div>
+   <p id="hint" class="info" hidden></p><div id="pdfp"></div><div id="g-cut"></div><p id="cutmsg" role="status" hidden></p>
+   <h3>Black shape</h3><div class="two"><figure><canvas id="pa" width="320" height="240"></canvas><figcaption>Original</figcaption></figure><figure><canvas id="pb" width="320" height="240"></canvas><figcaption>Thresholded</figcaption></figure></div>
+   <div id="g-mask"></div><button id="auto" class="wide gap">Find the best threshold</button>
+   <h3>Colours of this one</h3><div id="g-icol"></div><div id="icols"><div class="cols gap" id="itc"></div><div class="c1"><label>Front shape<input type="color" id="iink"></label></div></div>
+   <button id="itall" class="wide gap">Use these settings for all</button></div></section>
+ <section id="s-song"><h2 class="lab">Song</h2><label class="file big wide" for="file">Add a song</label><div id="g-src"></div><p id="sn"></p>
+  <h3>Part of the song</h3><p style="margin:0">Drag the two handles under the preview, or type the exact times.</p>
+  <div class="f2"><label>Starts<input class="in" id="from" inputmode="decimal" autocomplete="off"></label><label>Ends<input class="in" id="to" inputmode="decimal" autocomplete="off"></label></div>
+  <div class="row gap" id="lens"></div><button id="loud" class="wide gap">Find the loudest part</button>
+  <h3>Frequencies</h3><p style="margin:0">Each band of the song pushes one part of the animation.</p><div id="g-snd"></div></section>
+ <section id="s-col"><h2 class="lab">Colours</h2><div class="cols" id="cols"></div><div class="pals" id="pals"></div>
+  <div class="row"><button id="palart">Palette from my artwork</button><button id="palpic">Palette from a photo</button></div><p id="palmsg" role="status" hidden></p>
+  <div id="g-col"></div><div class="c1"><label>Front shape<input type="color" id="ink"></label><label>Light parts<input type="color" id="paperC"></label></div><div id="g-front"></div></section>
+ <section id="s-tex"><h2 class="lab">Patterns</h2><p style="margin:0 0 10px">Pick one or more. With several, they take turns.</p><div class="txs" id="txs"></div><div class="row gap"><button id="txno">No pattern</button><button id="txup">Upload my own</button></div><p id="txmsg" class="msg" hidden></p>
+  <div id="g-tex"></div><h3>Pattern colours</h3><div class="cols" id="txc"></div><div id="g-tex2"></div></section>
+ <section id="s-line"><h2 class="lab">Outline</h2><div id="g-ol1"></div><h3>Outline colours</h3><div class="cols" id="lins"></div><div id="g-ol2"></div><h3>Pattern in the outline</h3><div class="txs" id="ltx"></div><button id="ltno" class="wide gap">No pattern in the outline</button></section>
+ <section id="s-kal"><h2 class="lab">Mirror</h2><div id="g-kal"></div></section>
+ <section id="s-trail"><h2 class="lab">Trail</h2><div id="g-trail"></div></section>
+ <section id="s-bg"><h2 class="lab">Background</h2><div id="g-bg"></div><div id="bgcw"><h3>Background colours</h3><div class="cols" id="bgl"></div><div id="g-bga"></div></div><button id="bgup" class="wide" style="margin-top:14px">Upload a background image</button><p id="bgmsg" class="msg" hidden></p><div id="g-bg2"></div></section>
+ <section id="s-out"><h2 class="lab">Export</h2><div id="g-out"></div>
+  <div class="row" style="margin-top:18px"><button class="big" id="render">Render MP4</button><button id="png">Save PNG still</button></div>
+  <div id="prog" hidden><div id="meter"><i></i></div><p id="ptx" role="status"></p><button id="stop" class="gap">Cancel</button></div>
+  <div id="done" hidden><video id="vid" controls playsinline loop></video><p id="rtx"></p><button class="big wide gap" id="save">Save video</button></div>
+  <button id="reset" class="wide" style="margin-top:28px">Reset all settings</button></section>
+</div></div>
+<div id="drop" hidden>Drop images, videos or a song</div>
+<script src="mp4-muxer.js"></script><script src="sample.js"></script><script src="app.js"></script></body></html>

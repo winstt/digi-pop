@@ -26,6 +26,7 @@ For GitHub Pages: Settings > Pages > Deploy from a branch > `main` / root.
 | File | Purpose |
 | --- | --- |
 | `index.html`, `style.css`, `app.js` | The app |
+| `logo.png` | The logo in the header |
 | `sample.js` | The sample skull |
 | `mp4-muxer.js` | Writes the MP4 |
 | `face-api.js`, `cutout-models.js` | Cut-outs, loaded only when used |

@@ -64,7 +64,6 @@ $('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" id="tab-${k}" data-s="
 let tab='move';function openTab(k){tab=k;for(const[q] of TABS){$('s-'+q).hidden=q!==k;$('tab-'+q).setAttribute('aria-selected',q===k);$('tab-'+q).tabIndex=q===k?0:-1}if(innerWidth>860)$('panel').scrollTop=0}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)openTab(b.dataset.s)};
 $('tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const i=(TABS.findIndex(t=>t[0]===tab)+d+TABS.length)%TABS.length;openTab(TABS[i][0]);$('tab-'+tab).focus()};openTab('move');
-document.documentElement.dataset.combo=Math.floor(Math.random()*6);
 $('pres').innerHTML=Object.keys(PRE).map(k=>`<button data-p="${k}">${k}</button>`).join('');
 $('pals').innerHTML=PALS.map((p,i)=>`<button data-i="${i}" aria-label="Colour set ${i+1}">${p.map(c=>`<i style="background:${c}"></i>`).join('')}</button>`).join('');
 $('lens').innerHTML=[5,10,15,30,60].map(n=>`<button data-s="${n}">${n} s</button>`).join('')+'<button data-s="full">Full song</button>';

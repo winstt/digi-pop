@@ -11,7 +11,7 @@ const DEF={items:[],npts:1,pts:newPts(),bsrc:'kick',bpm:0,sync:0,voiceTo:'none',
  trail:44,gap:5,fade:0,tail:0,size:46,path:'zigzag',speed:40,travel:60,turn:false,ox:0,oy:0,
  bassTo:'size',bassAmt:45,midTo:'speed',midAmt:50,highTo:'shake',highAmt:25,beat:true,
  sound:'beat',start:0,len:15,shape:'1:1',res:'1080',fps:'60'};
-const ITEM={kind:'file',txt:'DIGI POP',font:'helv',tsplit:'word',tcase:true,tstep:'beat',tn:1,tfit:false,tkeep:true,cut:'none',thr:128,detail:0,blur:0,invert:false,solid:false,paper:false,cm:'shared',cols:['#ff3098','#ffd400','#00ce65'],iink:'#000000',vs:0,vl:5};
+const ITEM={kind:'file',txt:'DIGI POP',font:'snow',tsplit:'word',tcase:true,tstep:'beat',tn:1,tfit:false,tkeep:true,cut:'none',thr:128,detail:0,blur:0,invert:false,solid:false,paper:false,cm:'shared',cols:['#ff3098','#ffd400','#00ce65'],iink:'#000000',vs:0,vl:5};
 const PRE={
  'DIGI POP':{path:'zigzag',trail:44,gap:5,fade:0,tail:0,size:46,speed:40,travel:60,between:true},
  Solitaire:{path:'solitaire',trail:INF,gap:3,fade:0,tail:0,size:30,speed:50,travel:100,between:false},
@@ -30,7 +30,7 @@ const TABS=[['move','Movement'],['art','Artwork'],['song','Song'],['sync','Sync'
 const pc=v=>v+'%',WHEN=[['beat','On every beat'],['sec','Every second'],['echo','With every echo']];
 const PATHS=[['zigzag','Zigzag'],['solitaire','Solitaire cascade'],['circle','Circle'],['ripple','Water, rings from the logo'],['bounce','Bounce off the edges'],['wave','Wave'],['orbit','Orbit'],['still','Stay in place']];
 const WHO=[['always','Always'],['drums','While drums play'],['bass','While bass plays'],['voice','While someone sings or speaks'],['mel','While melody plays']],SRCB=['drums','bass','voice','mel'];
-const FONTS=[['helv','Helvetica','700','"Helvetica Neue",Helvetica,DPArimo,sans-serif',1,0],['futura','Futura Condensed','900','DPJost,sans-serif',.62,0],['micro','Microgramma','400','DPMichroma,sans-serif',1,.05],['coronet','Coronet, Velvet Underground cover','400','DPItalianno,cursive',1,.012],['hand','Handwriting, after Julia Warhola','700','DPCaveat,cursive',1,.02],['anton','Poster','400','DPAnton,sans-serif',1,0],['elite','Typewriter','400','DPElite,monospace',1,0],['doto','Dots','900','DPDoto,monospace',1,.02]];
+const FONTS=[['snow','Matyas Snow','400','DPSnow,DPMichroma,sans-serif',1,0],['helv','Helvetica','700','"Helvetica Neue",Helvetica,DPArimo,sans-serif',1,0],['futura','Futura Condensed','900','DPJost,sans-serif',.62,0],['micro','Microgramma','400','DPMichroma,sans-serif',1,.05],['coronet','Coronet, Velvet Underground cover','400','DPItalianno,cursive',1,.012],['hand','Handwriting, after Julia Warhola','700','DPCaveat,cursive',1,.02],['anton','Poster','400','DPAnton,sans-serif',1,0],['elite','Typewriter','400','DPElite,monospace',1,0],['doto','Dots','900','DPDoto,monospace',1,.02]];
 const UI={
  'g-npts':[['npts','Starting points','r',1,5,1,v=>v]],
  'g-txt':[['font','Font','s',FONTS.map(f=>[f[0],f[1]])],['tsplit','Show','s',[['word','One word at a time'],['line','One line at a time'],['all','Everything at once']]],['tstep','Next one comes','s',[['beat','On the beat'],['voice','When the voice starts a word'],['sec','After seconds'],['time','At the times written in the text'],['live','From live speech']]],['tn','Every','r',1,16,1,v=>v],['tcase','Capital letters','t'],['tfit','Make every word the same width','t'],['tkeep','Earlier words stay in the echoes','t']],

@@ -24,6 +24,12 @@
 - [x] Phone layout, show mode, second window
 - [x] Preset versions v2, v3 and a list of the last songs
 
+## Decided on 17 December 2026
+
+- Matyas Snow 0.3 is the main font for words
+- Automatic separate tracks come first, the chat and lyrics after them
+- The show is tuned for the iPhone first
+
 ## Next, these need a server
 
 - [ ] AI that splits a song into separate tracks

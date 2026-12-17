@@ -5,7 +5,7 @@ Pop art animation studio for logos, photos, short videos and songs. Everything r
 ## What it does
 
 - Takes PNG, JPEG, SVG, PDF, MP4 and MP3 by upload, paste or drag and drop
-- Turns words, lyrics and speeches into artwork, with eight fonts or your own
+- Turns words, lyrics and speeches into artwork, with nine fonts or your own
 - Starts from up to five points, each with its own movement and artwork
 - Follows the beat, a steady tempo, the voice or the hi-hats, and can wait for one part of the music
 - Takes separate tracks of a song (vocals, drums, bass, melody) for exact timing
@@ -38,6 +38,10 @@ For GitHub Pages: Settings > Pages > Deploy from a branch > `main` / root.
 | `sample.js` | The sample skull |
 | `mp4-muxer.js` | Writes the MP4 |
 | `face-api.js`, `cutout-models.js` | Cut-outs, loaded only when used |
+
+## Font
+
+Matyas Snow is the author's own typeface. It is not open source: all rights reserved.
 
 ## Third-party code
 

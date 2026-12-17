@@ -13,7 +13,25 @@
 
 - [x] Saved presets, with download and load from a file
 
-## Possible next steps
+# Version 3
 
-- [ ] Face and object cut-out inside videos (pictures only today)
-- [ ] Saved projects that can be opened on another computer
+- [x] Words as artwork, eight fonts, own fonts, timed lyrics, tapping lines in time
+- [x] Up to five starting points with their own movement and artwork
+- [x] Water movement
+- [x] Tempo, tap, beat source, offset, effects that wait for one part of the music
+- [x] Separate tracks (stems) added by hand
+- [x] Live sound and live speech
+- [x] Phone layout, show mode, second window
+- [x] Preset versions v2, v3 and a list of the last songs
+
+## Next, these need a server
+
+- [ ] AI that splits a song into separate tracks
+- [ ] AI that writes the lyrics of a song with their times
+- [ ] A chat that knows the app and turns a description into settings
+- [ ] DIGI POP Pro: accounts, presets online, several screens, MIDI, phone as a remote
+
+## Later
+
+- [ ] Face and object cut-out inside videos
+- [ ] Recording a live show to a file

@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>DIGI POP</title>
-<meta name="claude:search" content="DIGI POP, a pop art animation studio for logos, photos and short videos. Add several pictures or MP4 clips, threshold them to solid black and stamp them into trails of coloured echoes, like the Solitaire card cascade. Swap pictures, colours, animal prints and outlines on the beat, mirror everything in a kaleidoscope, pick a part of a song, export MP4 or PNG. White page with navy, hot pink, green and khaki, wide type and dot lettering. Also: music visualizer, VJ loop maker.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="DIGI POP, a pop art animation studio for logos, photos, short videos and words. Pictures and text are thresholded to solid shapes and stamped into trails of coloured echoes from up to five starting points, or sent out as rings like water. Follows the beat, the voice or separate tracks of a song, or live sound. Has a clean show mode for a projector or LED wall, and exports MP4 and PNG. White page with navy, hot pink, green and khaki. Also: music visualizer, VJ tool, lyrics visuals.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css"></head><body><div id="app">
 <section id="stage" aria-label="Preview">
- <header><h1><img src="logo.png" width="960" height="142" alt="DIGI POP"></h1><label class="file big" for="file">Add</label><button id="shuffle">Shuffle</button><button id="undo" disabled>Undo</button></header>
- <div id="view"><canvas id="cv" width="1080" height="1080" role="img" aria-label="Animated preview. Drag to move the artwork, double click to centre it."></canvas><div id="busy" role="status" hidden></div></div>
+ <header><h1><img src="logo.png" width="960" height="142" alt="DIGI POP"></h1><label class="file big" for="file">Add</label><button id="shuffle">Shuffle</button><button id="undo" disabled>Undo</button><button data-show>Show</button></header>
+ <div id="view"><canvas id="cv" width="1080" height="1080" role="img" aria-label="Animated preview. Drag to move the artwork, double click to centre it."></canvas><div id="dots" aria-hidden="true"></div><div id="black" hidden></div><div id="busy" role="status" hidden></div></div>
  <div id="bar"><div class="ctl"><button id="play" aria-pressed="false">Play</button><button id="snd" aria-pressed="false">Sound</button></div>
   <canvas id="tl0" role="img" aria-label="Whole song. Drag the frame to move the part that is used."></canvas>
   <canvas id="tl1" role="img" aria-label="The chosen part, enlarged. Drag the two handles to set where it starts and ends."></canvas>
@@ -18,26 +19,36 @@
  <section id="s-move"><h2 class="lab">Movement</h2><div class="row" id="pres"></div>
   <div class="box" id="mybox"><h3>My presets</h3><form id="prf"><label class="vh" for="prn">Preset name</label><input class="in" id="prn" maxlength="40" placeholder="Name this look" autocomplete="off"><button id="prs">Save</button></form>
    <p id="prm" role="status"></p><ul id="prl"></ul>
-   <div class="row"><button id="prx">Download all</button><label class="file" for="prfile">Load from a file</label></div></div><div id="g-move"></div><button id="centre" class="wide gap">Back to the centre</button><p>You can also drag the artwork in the preview.</p></section>
+   <div class="row"><button id="prx">Download all</button><label class="file" for="prfile">Load from a file</label></div></div><div id="g-npts"></div><div id="ptbox" class="box"><div class="row" id="arr"></div><p>Drag the numbers in the preview. Each one can move its own way and carry its own artwork.</p><div id="ptl"></div></div><div id="g-move"></div><button id="centre" class="wide gap">Back to the centre</button><p>You can also drag the artwork in the preview.</p></section>
  <section id="s-art"><h2 class="lab">Artwork</h2>
-  <label class="file big wide" for="file">Add images or videos</label>
+  <label class="file big wide" for="file">Add images or videos</label><button id="addtxt" class="wide gap">Add words</button>
   <div id="paste" contenteditable="true" role="textbox" aria-label="Paste an image here" data-ph="Or paste an image here"></div>
   <p>PNG, JPEG, SVG, PDF, MP4. Drop files or pictures from another page anywhere, or press Ctrl+V. Files stay in this browser.</p>
   <p id="msg" class="msg" role="status" hidden></p>
   <div id="strip"></div>
   <div id="swapbox"><h3>Switching between them</h3><div id="g-swap"></div></div>
   <div class="box"><h3 id="itname"></h3><div class="row"><button id="itl" aria-label="Move earlier">Earlier</button><button id="itr" aria-label="Move later">Later</button><button id="itx">Remove</button></div>
+   <div id="txtbox"><h3>Words</h3><textarea class="in" id="txt" rows="5" aria-label="Words" spellcheck="false"></textarea><p>One line per phrase. Lyrics with times, such as [00:12.50], follow the song by themselves.</p><div id="g-txt"></div>
+    <button id="fontup" class="wide gap">Upload my own font</button><p id="fontmsg" class="msg" hidden></p>
+    <div id="tapbox"><button id="taptime" class="wide gap">Tap the lines in time</button><p id="tapinfo" role="status">Plays the song from the start. Tap once at the start of every line.</p></div>
+    <div id="sperow"><div class="f"><label for="splang">Language</label><select id="splang"><option value="cs-CZ">Čeština</option><option value="en-US">English</option><option value="sk-SK">Slovenčina</option><option value="de-DE">Deutsch</option><option value="es-ES">Español</option><option value="fr-FR">Français</option></select></div><button id="spgo" class="wide gap" aria-pressed="false">Listen to the voice</button><p id="spmsg" role="status">Not listening.</p></div></div>
    <div id="vidbox"><h3>Clip from the video</h3><div id="g-vid"></div><button id="vsnd" class="wide gap">Use the sound of this video</button></div>
-   <p id="hint" class="info" hidden></p><div id="pdfp"></div><div id="g-cut"></div><p id="cutmsg" role="status" hidden></p>
+   <div id="shapebox"><p id="hint" class="info" hidden></p><div id="pdfp"></div><div id="g-cut"></div><p id="cutmsg" role="status" hidden></p>
    <h3>Black shape</h3><div class="two"><figure><canvas id="pa" width="320" height="240"></canvas><figcaption>Original</figcaption></figure><figure><canvas id="pb" width="320" height="240"></canvas><figcaption>Thresholded</figcaption></figure></div>
-   <div id="g-mask"></div><button id="auto" class="wide gap">Find the best threshold</button>
+   <div id="g-mask"></div><button id="autothr" class="wide gap">Find the best threshold</button></div>
    <h3>Colours of this one</h3><div id="g-icol"></div><div id="icols"><div class="cols gap" id="itc"></div><div class="c1"><label>Front shape<input type="color" id="iink"></label></div></div>
    <button id="itall" class="wide gap">Use these settings for all</button></div></section>
- <section id="s-song"><h2 class="lab">Song</h2><label class="file big wide" for="file">Add a song</label><div id="g-src"></div><p id="sn"></p>
+ <section id="s-song"><h2 class="lab">Song</h2><label class="file big wide" for="file">Add a song</label>
+  <div class="box"><h3>Live sound</h3><div class="row"><button id="gomic">Microphone or mixer</button><button id="gotab">Sound of a browser tab</button></div><div class="f"><label for="livein">Input</label><select id="livein"><option value="">Default input</option></select></div><p id="livemsg" class="msg" hidden></p><div id="livenow" hidden><p class="info">Listening. The picture follows what is playing right now.</p><button id="golive0" class="wide gap">Back to the song</button></div></div>
+  <div id="histbox" class="box"><h3>Last songs</h3><ul id="hist"></ul></div>
+  <div id="songpart"><div id="g-src"></div><p id="sn"></p>
   <h3>Part of the song</h3><p style="margin:0">Drag the two handles under the preview, or type the exact times.</p>
   <div class="f2"><label>Starts<input class="in" id="from" inputmode="decimal" autocomplete="off"></label><label>Ends<input class="in" id="to" inputmode="decimal" autocomplete="off"></label></div>
   <div class="row gap" id="lens"></div><button id="loud" class="wide gap">Find the loudest part</button>
-  <h3>Frequencies</h3><p style="margin:0">Each band of the song pushes one part of the animation.</p><div id="g-snd"></div></section>
+  </div><h3>Frequencies</h3><p style="margin:0">Each band of the song pushes one part of the animation.</p><div id="g-snd"></div></section>
+ <section id="s-sync"><h2 class="lab">Sync</h2><div id="g-beat"></div><div class="row gap"><button id="bpmtap">Tap the tempo</button><button id="bpmauto">Automatic</button></div>
+  <h3>Switch on only when</h3><p style="margin:0">Each effect can wait for one part of the music.</p><div id="g-when"></div>
+  <h3>Separate tracks</h3><p style="margin:0">Have the vocals, drums and bass as separate files? Add them and the timing gets exact.</p><button id="stemup" class="wide gap">Add separate tracks</button><p id="stmsg" class="msg" hidden></p><ul id="stl"></ul></section>
  <section id="s-col"><h2 class="lab">Colours</h2><div class="cols" id="cols"></div><div class="pals" id="pals"></div>
   <div class="row"><button id="palart">Palette from my artwork</button><button id="palpic">Palette from a photo</button></div><p id="palmsg" role="status" hidden></p>
   <div id="g-col"></div><div class="c1"><label>Front shape<input type="color" id="ink"></label><label>Light parts<input type="color" id="paperC"></label></div><div id="g-front"></div></section>
@@ -47,11 +58,16 @@
  <section id="s-kal"><h2 class="lab">Mirror</h2><div id="g-kal"></div></section>
  <section id="s-trail"><h2 class="lab">Trail</h2><div id="g-trail"></div></section>
  <section id="s-bg"><h2 class="lab">Background</h2><div id="g-bg"></div><div id="bgcw"><h3>Background colours</h3><div class="cols" id="bgl"></div><div id="g-bga"></div></div><button id="bgup" class="wide" style="margin-top:14px">Upload a background image</button><p id="bgmsg" class="msg" hidden></p><div id="g-bg2"></div></section>
+ <section id="s-show"><h2 class="lab">Show</h2><button class="big wide" data-show>Start the show</button><p>Only the picture stays on the screen. Touch it for the controls. On a keyboard: arrows or 1 to 9 change presets, B is black, Esc ends.</p>
+  <button id="win2" class="wide gap">Open the picture in a second window</button><p id="winmsg" class="msg" hidden></p><p>For a laptop: move that window to the projector, then double click it for full screen.</p><div id="g-auto"></div>
+  <h3>From a phone</h3><p style="margin:0">Connect the phone to the screen with a USB-C to HDMI adapter, turn it sideways, choose the format “Fit this screen” and start the show.</p></section>
  <section id="s-out"><h2 class="lab">Export</h2><div id="g-out"></div>
   <div class="row" style="margin-top:18px"><button class="big" id="render">Render MP4</button><button id="png">Save PNG still</button></div>
   <div id="prog" hidden><div id="meter"><i></i></div><p id="ptx" role="status"></p><button id="stop" class="gap">Cancel</button></div>
   <div id="done" hidden><video id="vid" controls playsinline loop></video><p id="rtx"></p><button class="big wide gap" id="save">Save video</button></div>
   <button id="reset" class="wide" style="margin-top:28px">Reset all settings</button></section>
 </div></div>
+<input class="vh" id="filefont" type="file" accept=".ttf,.otf,.woff,.woff2" tabindex="-1" aria-label="Font file"><input class="vh" id="filestem" type="file" multiple accept="audio/*" tabindex="-1" aria-label="Separate tracks">
+<div id="shb" role="toolbar" aria-label="Show controls"><button id="shx">End</button><button id="shp" aria-label="Previous preset">Back</button><button id="shq" aria-label="Next preset">Next</button><button id="shf">Shuffle</button><button id="shk">Black</button><span id="shn"></span></div>
 <div id="drop" hidden>Drop images, videos or a song</div>
-<script src="mp4-muxer.js"></script><script src="sample.js"></script><script src="app.js"></script></body></html>
+<script src="mp4-muxer.js"></script><script src="fonts.js"></script><script src="sample.js"></script><script src="app.js"></script></body></html>

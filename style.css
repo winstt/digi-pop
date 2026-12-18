@@ -98,7 +98,7 @@ textarea.in{font-family:var(--body);font-size:16px;padding:10px;line-height:1.35
 body.show{background:#000;overflow:hidden}body.show #app{display:block}body.show :is(#stage>header,#bar,#panel,#tabs){display:none!important}
 body.show #stage{display:block;position:fixed;inset:0;height:auto;background:#000;z-index:20}body.show #view{position:absolute;inset:0;padding:0;height:auto;background:#000}body.show #cv{border:0;cursor:none}
 body.show #shb{position:fixed;z-index:30;left:0;right:0;bottom:0;padding:10px max(12px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--navy);color:#fff;opacity:0;pointer-events:none;transition:opacity .2s}body.show #shb.on,body.show #shb:focus-within{opacity:1;pointer-events:auto}#shb button{border-color:#fff;background:var(--navy);color:#fff}
-#shbox .txs{padding-bottom:12px}#livebox{padding-bottom:12px}#livebox details{margin-bottom:0}
+#shbox .txs{padding-bottom:12px}.key{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:11.5px}.key i{width:14px;height:14px;border:1.5px solid var(--navy);margin-left:10px}.key i:first-child{margin-left:0}#livebox{padding-bottom:12px}#livebox details{margin-bottom:0}
 /* the menu takes two rows where one would squeeze the names */
 @media(min-width:861px) and (max-width:1279px) and (min-height:521px){#tabs{flex-wrap:wrap}#tabs>:is(.g-a,.g-b){flex:1 1 48%}#tabs>:is(.g-c,.g-d,.g-e){border-top:2px solid var(--navy)}#tabs .g-c{border-left:0}#tabs button{min-height:40px}}
 /* phones */

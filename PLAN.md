@@ -40,6 +40,12 @@
 - [x] Tempo, follow modes, the song splitter and separate tracks removed, they made it too complicated
 - [x] Ready-made shapes are folded away
 
+# Version 7
+
+- [x] Quiet parts, build-ups and drops change the picture, one slider
+- [x] Sections shown in the timeline, a button that goes to the drop
+- [ ] Try it at a real set
+
 ## Decided on 17 December 2026
 
 - Matyas Snow 0.3 is the main font for words

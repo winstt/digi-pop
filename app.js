@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2,FPS=60,INF=150,VFPS=12;
 /* ================= settings ================= */
 const PT0=[[.5,.5],[.22,.25],[.78,.25],[.22,.76],[.78,.76]],newPts=()=>PT0.map(([x,y])=>({x,y,path:'same',item:'mix'}));
-const DEF={items:[],npts:1,pts:newPts(),auto:'off',ring:'logo',shMove:true,shTrail:true,shPts:false,shCol:true,shTex:true,shLine:true,shKal:false,shBg:false,shWild:35,swap:'beat',swapN:4,swapRand:false,
+const DEF={items:[],dyn:75,npts:1,pts:newPts(),auto:'off',ring:'logo',shMove:true,shTrail:true,shPts:false,shCol:true,shTex:true,shLine:true,shKal:false,shBg:false,shWild:35,swap:'beat',swapN:4,swapRand:false,
  colors:['#2db6ee','#38ff92','#a5226e','#ee663b'],ink:'#000000',paperC:'#ffffff',between:true,cpulse:false,fmode:'still',
  omode:'random',every:6,ochance:35,lines:['#ffffff','#38ff92','#ee663b'],lpick:'random',lanim:'beat',lw:10,lnum:1,lvar:false,ltexs:[],seed:3,
  texs:[],texMode:'random',texOn:'echoes',texPart:100,texSize:40,texTint:false,texCs:['#000000'],texPick:'random',
@@ -74,6 +74,7 @@ for(const g in UI)$(g).innerHTML=UI[g].map(ctl).join('');
 const BANDS=[['bass','Bass, 30–150 Hz','--pink'],['mid','Mids, 150–2,500 Hz','--green'],['high','Highs, 2,500–12,000 Hz','--cy']];
 UI.snd=BANDS.flatMap(([b,l])=>[[b+'To',l,'s',TO],[b+'Amt','Amount','r',0,100,1,pc]]);
 $('g-snd').innerHTML=BANDS.map(([b,l,c],i)=>`<div class="band" style="border-color:var(${c})">${UI.snd.slice(i*2,i*2+2).map(ctl).join('')}</div>`).join('');
+UI.dyn=[['dyn','How much the picture follows them','r',0,100,5,pc]];$('g-dyn').innerHTML=ctl(UI.dyn[0]);
 UI.beat=[['beat','Outline and jump colour on every beat','t']];$('g-snd').insertAdjacentHTML('beforeend',ctl(UI.beat[0]));
 const FIELDS=Object.values(UI).flat();
 $('tabs').innerHTML=[...'abcde'].map(g=>`<div class="g-${g}" role="presentation">${TABS.filter(t=>t[2]===g).map(([k,l])=>`<button role="tab" id="tab-${k}" data-s="${k}" aria-controls="s-${k}">${l}</button>`).join('')}</div>`).join('');
@@ -104,7 +105,7 @@ function sync(){
  const show=(id,v)=>{const e=$(id);(e.closest('.f,.t')||e).hidden=!v};
  show('every',S.omode==='every');show('ochance',S.omode==='random');show('texPart',S.texOn!=='front');show('texTint',S.texs.includes('own'));show('turn',S.path==='circle'||S.path==='orbit');show('ring',S.path==='ripple'||S.npts>1&&S.pts.slice(0,S.npts).some(p=>p.path==='ripple'));
 
- const tx=it?.kind==='text';$('txtbox').hidden=!tx;$('shapebox').hidden=tx;if(tx&&document.activeElement!==$('txt'))$('txt').value=it.txt;show('tn',tx&&(it.tstep==='beat'||it.tstep==='sec')&&it.tsplit!=='all');show('tstep',tx&&it.tsplit!=='all');$('tapbox').hidden=!(tx&&it.tstep==='time');$('sperow').hidden=!(tx&&it.tstep==='live');ptsUI();
+ const tx=it?.kind==='text';$('txtbox').hidden=!tx;$('shapebox').hidden=tx;if(tx&&document.activeElement!==$('txt'))$('txt').value=it.txt;show('tn',tx&&(it.tstep==='beat'||it.tstep==='sec')&&it.tsplit!=='all');show('tstep',tx&&it.tsplit!=='all');$('tapbox').hidden=!(tx&&it.tstep==='time');$('sperow').hidden=!(tx&&it.tstep==='live');ptsUI();dropsUI();
  for(const k of['kzoom','kang','kspin'])show(k,S.kal!=='none');show('kseg',['kal','ring','tile','drop'].includes(S.kal));
  $('bgcw').hidden=S.bg!=='color';show('bgDim',S.bg==='image');$('bgup').hidden=S.bg!=='image'&&!!IM.bg;if(S.bg!=='image')$('bgmsg').hidden=true;else if(!IM.bg){$('bgmsg').hidden=false;$('bgmsg').textContent='Upload a background image, or the background stays grey.'}
  $('swapbox').hidden=S.items.length<2;$('vidbox').hidden=!vid;show('cut',!vid||true);for(const o of $('cut').options)o.disabled=!!vid&&(o.value==='face'||o.value==='subject');
@@ -314,6 +315,27 @@ function thumb(){for(const[h] of PATS)for(const b of $(h).children){const c=b.fi
 const SRC={};let AC=null;const ac=()=>AC||=new (window.AudioContext||webkitAudioContext)();
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
  for(let l=2;l<=n;l<<=1){const a=-TAU/l,wr=Math.cos(a),wi=Math.sin(a),H=l>>1;for(let i=0;i<n;i+=l){let cr=1,ci=0;for(let k=i;k<i+H;k++){const q=k+H,tr=re[q]*cr-im[q]*ci,ti=re[q]*ci+im[q]*cr;re[q]=re[k]-tr;im[q]=im[k]-ti;re[k]+=tr;im[k]+=ti;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+/* the big shape of a song at every frame: c how calm it is, t how far a build-up is, d how fresh the last drop is, a frames since that drop, f the held breath just before it */
+const flat=N=>({c:new Float32Array(N),t:new Float32Array(N),d:new Float32Array(N),a:new Int16Array(N).fill(-1),f:new Uint8Array(N),drops:[]});
+const DROP=FPS*8,BURST=48;
+function shapeOf(E,air,beats,N){const D=flat(N);if(N<FPS*8)return D;
+ const sum=f=>{const C=new Float64Array(N+1);for(let n=0;n<N;n++)C[n+1]=C[n]+f(n);return(a,b)=>{a=clamp(Math.round(a),0,N);b=clamp(Math.round(b),0,N);return b>a?(C[b]-C[a])/(b-a):0}},top=(x,q)=>Float32Array.from(x).sort()[Math.floor(N*q)]||0;
+ const en=sum(n=>E[0][n]*.78+E[1][n]*.13+E[2][n]*.09),x=new Float32Array(N);for(let n=0;n<N;n++)x[n]=en(n-18,n+18);
+ // of the stretch before, around and after each moment, the steadiest one counts, so the edges between sections stay sharp
+ const m1=sum(n=>x[n]),m2=sum(n=>x[n]*x[n]),lv=new Float32Array(N),w=100;for(let n=0;n<N;n++){let best=1e9;for(const[a,b]of[[n-w,n],[n-w/2,n+w/2],[n,n+w]]){if(a<0||b>N)continue;const m=m1(a,b),v=m2(a,b)-m*m;if(v<best){best=v;lv[n]=m}}}
+ const ref=Math.max(1e-4,top(lv,.85)),sm=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};for(let n=0;n<N;n++)D.c[n]=1-sm((lv[n]/ref-.28)/.36);
+ // short wobbles are not sections
+ for(let round=0;round<3;round++){let a=0;for(let n=1;n<=N;n++)if(n===N||D.c[n]>.5!==D.c[a]>.5){let m=0;for(let i=a;i<n;i++)m+=D.c[i]/(n-a);if(a>0&&n<N&&n-a<FPS*(1.5+round)&&!(m>.85&&n-a>FPS*1.5)){const p=D.c[a-1],q=D.c[n];for(let i=a;i<n;i++)D.c[i]=p+(q-p)*(i-a)/(n-a)}a=n}}
+ const b=sum(n=>E[0][n]),calm=sum(n=>D.c[n]),z=new Float32Array(N);for(let n=0;n<N;n++)z[n]=b(n,n+150);const bref=Math.max(1e-4,top(z,.85)),cand=[];
+ for(let n=FPS*3;n<N-FPS*2;n++){if(!beats[n]&&!(E[0][n]-E[0][n-4]>.28&&E[0][n-5]<.3))continue;const v=(b(n,n+150)-b(n-150,n-6))/bref;if(v>.45&&calm(n-170,n-20)>.4&&calm(n+30,n+210)<.3)cand.push([v,n])}
+ const u=sum(n=>air[n]);for(let n=FPS*8;n<N-FPS*3;n++){if(!beats[n]&&!(E[0][n]-E[0][n-4]>.28))continue;const p=u(n-60,n-6),o=Math.max(1e-5,u(n-420,n-300)),q=u(n+15,n+150);if(p>o*1.45&&p>q*1.25&&b(n,n+150)>bref*.65&&calm(n-FPS*20,n)>.3&&calm(n+30,n+210)<.3)cand.push([1.2+p/q*.2,n,1])} // a riser that stops dead, even when kicks roll under it
+ cand.sort((p,q)=>q[0]-p[0]);const got=[];for(const[v,n,ro]of cand)if(!got.some(q=>Math.abs(q.n-n)<FPS*9))got.push({n,v,ro});got.sort((p,q)=>p.n-q.n);
+ for(const g of got){const n=g.n;let k=n-12;while(k>0&&n-k<FPS*24&&(D.c[k-1]>.25||g.ro&&n-k<FPS*8))k--;const q=Math.max(0,D.c[Math.max(0,n-60)]);for(let i=Math.max(k,n-50);i<n;i++)D.c[i]=Math.max(D.c[i],q);for(let i=n;i<Math.min(N,n+60);i++)D.c[i]=Math.min(D.c[i],.1);
+  const len=n-k;g.s=clamp(g.v,.5,1)*clamp(.35+len/FPS/10,.45,1);const from=Math.max(k,n-FPS*16);let lo=1e9,hi=0,hp=n;for(let i=from+20;i<n-10;i+=5){const y=u(i-20,i+20);lo=Math.min(lo,y);if(y>hi){hi=y;hp=i}}
+  let st=n-Math.min(FPS*4,len*.6),gain=.65;if(hi>lo*1.3&&hp>from+(n-from)*.55){st=from;for(let i=from+20;i<hp;i+=5)if(u(i-20,i+20)<lo+.12*(hi-lo))st=i;gain=1}st=Math.round(Math.min(st,n-Math.min(len,FPS*3)));g.from=st;
+  for(let i=Math.max(0,st);i<n;i++)D.t[i]=gain*Math.pow((i-st)/(n-st),1.5);for(let i=Math.max(0,n-14);i<n;i++)D.f[i]=1;
+  for(let i=n;i<Math.min(N,n+DROP);i++){D.d[i]=g.s*Math.pow(1-(i-n)/DROP,1.3);D.a[i]=i-n}D.drops.push({n,s:g.s,from:st})}
+ return D}
 async function analyse(buf,name,prog){
  const sr=buf.sampleRate,M=2048,N=Math.max(1,Math.floor(buf.duration*FPS)),ch=[];for(let c=0;c<Math.min(2,buf.numberOfChannels);c++)ch.push(buf.getChannelData(c));
  const win=Float32Array.from({length:M},(_,i)=>.5-.5*Math.cos(TAU*i/M)),re=new Float32Array(M),im=new Float32Array(M),E=[0,1,2].map(()=>new Float32Array(N)),ed=[30,150,2500,12000].map(f=>clamp(Math.round(f*M/sr),1,M/2));ed[1]=Math.max(ed[1],ed[0]+2);
@@ -321,11 +343,11 @@ async function analyse(buf,name,prog){
  for(let n=0;n<N;n++){const o=Math.round(n*sr/FPS)-M/2;for(let i=0;i<M;i++){let v=0;for(const c of ch)v+=c[o+i]||0;re[i]=v*win[i]/ch.length;im[i]=0}fft(re,im);
   for(let b=0;b<3;b++){let s=0;for(let k=ed[b];k<ed[b+1];k++)s+=Math.hypot(re[k],im[k])*(b===2?2:1);E[b][n]=Math.sqrt(s/(ed[b+1]-ed[b]))}
   if(n%64===0&&performance.now()-t0>40){prog?.(n/N);await new Promise(r=>setTimeout(r));t0=performance.now()}}
- const beats=new Uint8Array(N);let last=-99;
+ const air=new Float32Array(N);for(let n=0;n<N;n++)air[n]=E[1][n]+E[2][n];const beats=new Uint8Array(N);let last=-99;
  for(let b=0;b<3;b++){const e=E[b],q=Float32Array.from(e).sort(),lo=q[Math.floor(N*.15)],hi=q[Math.floor(N*.97)],d=hi-lo;let p=0;
   for(let n=0;n<N;n++){const v=d>1e-5?clamp((e[n]-lo)/d,0,1.1):0;e[n]=p=Math.max(v*v,p*.88)}}
  const B=E[0];for(let n=2;n<N;n++)if(B[n]-B[Math.max(0,n-4)]>.28&&B[n]>.35&&n-last>14){beats[n]=1;last=n}
- return{buf,name,N,E,beats,dur:buf.duration}}
+ return{buf,name,N,E,beats,D:shapeOf(E,air,beats,N),dur:buf.duration}}
 function sampleBeat(){const sr=44100,T=16,b=new AudioBuffer({length:sr*T,sampleRate:sr,numberOfChannels:1}),d=b.getChannelData(0),bt=.5;let seed=7;const rn=()=>((seed=seed*16807%2147483647)/1073741823-1);
  const add=(t,len,f)=>{const o=Math.round(t*sr);for(let i=0;i<len*sr&&o+i<d.length;i++)d[o+i]+=f(i/sr)};
  for(let k=0;k<T/bt;k++){const t=k*bt,bar=k>>2;add(t,.35,x=>Math.sin(TAU*(48*x+9*(1-Math.exp(-x*28))))*Math.exp(-x*9)*.75);
@@ -335,7 +357,7 @@ function sampleBeat(){const sr=44100,T=16,b=new AudioBuffer({length:sr*T,sampleR
  for(let i=0;i<d.length;i++)d[i]=Math.tanh(d[i]*1.1)*.85;return b}
 /* ---------- live sound ---------- */
 const LN=FPS*60*30;let LV=null;
-function liveSong(){return{live:true,name:'Live sound',N:0,dur:1800,E:[0,1,2].map(()=>new Float32Array(LN)),beats:new Uint8Array(LN),t0:0,last:-99,env:[0,0,0],lo:[.02,.02,.02],hi:[.12,.12,.12]}}
+function liveSong(){return{live:true,name:'Live sound',N:0,dur:1800,E:[0,1,2].map(()=>new Float32Array(LN)),beats:new Uint8Array(LN),D:flat(LN),q:{e:0,ref:.25,b:0,u:0,ul:0,t:0,c:0,calm:0,at:-1,s:0,k:-999},t0:0,last:-99,env:[0,0,0],lo:[.02,.02,.02],hi:[.12,.12,.12]}}
 async function goLive(kind){const m=$('livemsg');m.hidden=true;try{let st;if(kind==='tab'){if(!navigator.mediaDevices?.getDisplayMedia)throw{name:'NoTab'};st=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(!st.getAudioTracks().length){st.getTracks().forEach(t=>t.stop());throw{name:'NoSound'}}}
   else{if(!navigator.mediaDevices?.getUserMedia)throw{name:'NoMic'};const d=$('livein').value;st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,...(d?{deviceId:{exact:d}}:{})}})}
   stopLive(true);const a=ac();await a.resume();const src=a.createMediaStreamSource(new MediaStream(st.getAudioTracks())),an=a.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0;src.connect(an);LV={st,src,an,buf:new Float32Array(an.frequencyBinCount),back:song,snd:S.sound};stopSound();song=liveSong();song.t0=performance.now();st.getAudioTracks()[0].onended=()=>stopLive();
@@ -343,8 +365,12 @@ async function goLive(kind){const m=$('livemsg');m.hidden=true;try{let st;if(kin
  catch(e){m.hidden=false;m.textContent=e?.name==='NoSound'?'No sound came with that tab. Choose a browser tab, and tick the box that shares its sound.':e?.name==='NoTab'?'This browser cannot listen to another tab. Use Chrome or Edge on a computer, or the microphone.':self!==top?'Live sound is not allowed inside Claude. Open DIGI POP on its own public page to use it.':'The sound input was not allowed. Allow the microphone for this page in the browser settings and try again.'}}
 function stopLive(keep){if(!LV)return;LV.st.getTracks().forEach(t=>t.stop());LV.src.disconnect();song=LV.back;LV=null;speech(false);if(!keep){dirty=true;pos=0;sync();if(playing)startSound()}}
 function feed(){const s=song,L=LV,to=Math.min(LN,Math.floor((performance.now()-s.t0)/1000*FPS));if(to<=s.N)return;L.an.getFloatFrequencyData(L.buf);const hz=AC.sampleRate/2048,ed=[30,150,2500,12000].map(f=>Math.max(1,Math.round(f/hz))),n0=s.N,dn=to-n0;ed[1]=Math.max(ed[1],ed[0]+2);
- for(let q=0;q<3;q++){let e=0;for(let k=ed[q];k<ed[q+1];k++)e+=L.buf[k]<-110?0:10**(L.buf[k]/20);const v=Math.sqrt(e/(ed[q+1]-ed[q]));s.hi[q]=Math.max(v,s.hi[q]*.9995**dn,.004);s.lo[q]=Math.min(v,s.lo[q]+(s.hi[q]-s.lo[q])*.0006*dn);const x=clamp((v-s.lo[q])/(s.hi[q]*.92-s.lo[q]+1e-6),0,1.1);s.env[q]=Math.max(x*x,s.env[q]*.88**dn);s.E[q].fill(s.env[q],n0,to)}
+ let uu=0;for(let q=0;q<3;q++){let e=0;for(let k=ed[q];k<ed[q+1];k++)e+=L.buf[k]<-110?0:10**(L.buf[k]/20);const v=Math.sqrt(e/(ed[q+1]-ed[q]));if(q)uu+=v;s.hi[q]=Math.max(v,s.hi[q]*.9995**dn,.004);s.lo[q]=Math.min(v,s.lo[q]+(s.hi[q]-s.lo[q])*.0006*dn);const x=clamp((v-s.lo[q])/(s.hi[q]*.92-s.lo[q]+1e-6),0,1.1);s.env[q]=Math.max(x*x,s.env[q]*.88**dn);s.E[q].fill(s.env[q],n0,to)}
  const B=s.E[0],i=to-1;if((s.hi[0]>.006||s.hi[1]>.006)&&B[i]>.35&&B[i]-B[Math.max(0,n0-4)]>.28&&i-s.last>14){s.beats[i]=1;s.last=i}
+ {const q=s.q,k=z=>1-Math.exp(-dn/(z*FPS)),loud=s.hi[0]>.006||s.hi[1]>.006,x=loud?s.env[0]*.78+s.env[1]*.13+s.env[2]*.09:0,was=q.b;q.e+=(x-q.e)*k(1.1);q.b+=(s.env[0]-q.b)*k(1.3);q.ref=Math.max(.08,q.e,q.ref*Math.exp(-dn/(FPS*90)));q.u+=(uu-q.u)*k(1);q.ul+=(uu-q.ul)*k(7);
+  const v=clamp((q.e/q.ref-.28)/.36,0,1),c=1-v*v*(3-2*v);q.c+=(c-q.c)*k(.5);q.calm=q.c>.45?q.calm+dn:Math.max(0,q.calm-dn*3);const rise=q.calm>FPS*2&&loud?clamp((q.u/(q.ul+1e-5)-1.06)*2.6,0,1):0;q.t+=(rise-q.t)*k(rise>q.t?1.2:2.5);
+  if(s.beats[i]){if(q.calm>FPS*3&&was<q.ref*.75&&(q.t>.22||i-q.k<FPS*1.1)){q.at=i;q.s=clamp(.55+q.t*.5+q.calm/FPS/30,.5,1);q.calm=0;q.t=0;q.c=0;q.e=q.ref}q.k=i}
+  for(let f=n0;f<to;f++){const a=q.at<0?-1:f-q.at;s.D.c[f]=a>=0&&a<FPS*2?0:q.c;s.D.t[f]=q.t;if(a>=0&&a<DROP){s.D.d[f]=q.s*Math.pow(1-a/DROP,1.3);s.D.a[f]=a}}}
  s.N=to;if(to>=LN){song=liveSong();song.t0=performance.now();dirty=true}}
 /* ---------- words from live speech ---------- */
 let SR=null;function speech(on){const m=$('spmsg');if(!on){const r=SR;SR=null;try{r?.stop()}catch{}m.textContent='Not listening.';$('spgo').setAttribute('aria-pressed',false);return}
@@ -380,18 +406,22 @@ const dims=(res,s=S.shape)=>{const[a,b]=ratio(s),r=+res,m=Math.min(a,b);return[a
 const hash=(k,n)=>{let x=Math.imul(k+1,374761393)^Math.imul(n*7919+S.seed*104729,668265263);x=Math.imul(x^x>>>13,1274126177);return((x^x>>>16)>>>0)/4294967296};
 function chain(len,salt,rand){const a=[0];return k=>{if(len<2)return 0;if(!rand)return k%len;while(a.length<=k){const i=a.length;a.push((a[i-1]+1+Math.floor(hash(i,salt)*(len-1)))%len)}return a[k]}} // a random walk that never repeats itself twice in a row
 const SHK={heart:1,star:1,triangle:1,square:1,eight:1,flower:1};
-let typing=false;const typeLook=()=>({...S,items:[{...cur(),tsplit:'all',tstep:'beat'}],npts:1,path:'still',travel:0,trail:2,gap:16,fade:0,tail:0,size:88,ox:0,oy:0,kal:'none',texs:[],ltexs:[],omode:'front',lnum:1,fmode:'still',bassTo:'none',midTo:'none',highTo:'none',beat:S.beat});
+let typing=false;const typeLook=()=>({...S,items:[{...cur(),tsplit:'all',tstep:'beat'}],npts:1,path:'still',travel:0,trail:2,gap:16,fade:0,tail:0,size:88,ox:0,oy:0,kal:'none',texs:[],ltexs:[],omode:'front',lnum:1,fmode:'still',dyn:0,bassTo:'none',midTo:'none',highTo:'none',beat:S.beat});
 function build(){const keep=S;if(typing&&cur()?.kind==='text')S=typeLook();try{build1()}finally{if(sim)sim.look=S;S=keep}}
 function build1(){
  dirty=false;pa=null;sim=null;const its=ready().map(t=>{const A=AS.get(t.id);let m=maskOf(t,0);if(!m&&A.txt)m={w:600,h:200,nm:600};return{t,A,m}}).filter(q=>q.m);if(!its.length)return;
  const live=!!song.live,inf=S.trail>=INF,ne=S.npts,trail=inf?INF:Math.max(2,Math.min(S.trail,Math.floor(240/ne))),N=live?LN:Math.max(1,Math.round(clipLen()*FPS)),gap=S.gap,R=inf||live?0:trail*gap+gap,T=N+R+1,f32=()=>new Float32Array(T),o0=live?0:Math.round(S.start*FPS);
  const[W,H]=dims(1000),u=Math.min(W,H),tv=S.travel/100*(ne>1?.55:1),sp=S.speed/100,size=its.map(({m})=>{const k=S.size/100*u/(m.nm||Math.max(m.w,m.h));return[m.w*k/2,m.h*k/2]});
  const em=Array.from({length:ne},(_,e)=>{const q=S.pts[e],own=q.item!=='mix'&&its.findIndex(z=>z.t===S.items[+q.item]);return{X:f32(),Y:f32(),Z:f32(),A:f32(),I:new Uint8Array(T),V:new Int16Array(T),st:[],path:ne>1&&q.path!=='same'?q.path:S.path,cx:(ne>1?q.x:.5)+S.ox,cy:(ne>1?q.y:.5)+S.oy,fix:own>=0&&own!==false?own:-1,p:e*.21,card:null,nc:e,seed:11+e*97,no:-1}});
- const B=new Uint16Array(T),E=new Uint32Array(T),nextIt=chain(its.length,21,S.swapRand);let beats=0,hit=false,flip=0;
+ const B=new Uint16Array(T),E=new Uint32Array(T),nextIt=chain(its.length,21,S.swapRand);let beats=0,hit=false,flip=0,roll=0;const vis=f32().fill(1),da=new Int16Array(T).fill(-1),ds=f32(),AM=S.dyn/100,SD=song.D;
  const step=i=>{const n=live?i:(((i-R)%N)+N)%N,f=clamp(o0+n,0,Math.max(0,song.N-1)),e={none:0,size:0,speed:0,shake:0,spin:0,hop:0};
   for(let b=0;b<3;b++){const q=['bass','mid','high'][b];e[S[q+'To']]+=song.E[b][f]*S[q+'Amt']/100}
+  const c0=AM*SD.c[f],tn=AM*SD.t[f],dp=AM*SD.d[f],held=AM>.2&&SD.f[f],ca=c0*(1-Math.min(1,tn*1.3)),boom=SD.a[f]>=0?dp*Math.exp(-SD.a[f]/10):0;
+  e.size*=(1-.65*c0)*(1+1.1*dp);e.shake=held?0:e.shake*(1-.95*ca)*(1+1.2*dp)+tn*tn*.5;e.speed*=1-.85*ca;const go=(1-.84*ca)*(1+2.2*tn)*(1+1.5*dp)*(held?.04:1),reach=1-.3*ca-.8*tn,grow=(1-.2*ca)*(1-.45*tn)*(1+boom*.9),twist=tn*tn*.22*Math.sin(i*.55);
+  vis[i]=held?.05:Math.max(.05,(1-.75*ca)*(1-.5*tn));if(AM&&SD.a[f]>=0&&SD.a[f]<BURST){da[i]=SD.a[f];ds[i]=dp}
+  if(tn>.06){roll+=(1.5+4.5*tn)/FPS;if(roll>=1){roll-=1;hit=true}} // the build-up rolls faster and faster, like a snare
   if(song.beats[f]){hit=true;beats++}B[i]=beats;E[i]=Math.floor(i/gap);
-  const turn=Math.floor((S.swap==='beat'?Math.max(0,beats-1):S.swap==='sec'?i/FPS:i/gap)/S.swapN),dt=sp*(1+3.5*e.speed)/FPS,J=i%gap===0&&hit&&S.beat;if(J)flip++;
+  const turn=Math.floor((S.swap==='beat'?Math.max(0,beats-1):S.swap==='sec'?i/FPS:i/gap)/S.swapN),dt=sp*(1+3.5*e.speed)*go/FPS,J=i%gap===0&&hit&&S.beat;if(J)flip++;
   em.forEach((m,ei)=>{const ti=m.fix>=0?m.fix:nextIt(turn+ei)%its.length,A=its[ti].A,t=its[ti].t,[aw,ah]=size[ti];let fr=0;m.I[i]=ti;
    if(A.vid)fr=Math.floor(n/FPS*VFPS)%A.frames.length;else if(A.txt){const w=words(t);if(t.tstep==='live')fr=A.said.length?A.said.length-1:-1;else if(t.tsplit!=='all'){if(w.t&&t.tstep==='time'){const s=(o0+n)/FPS;fr=-1;let a=0,b=w.t.length-1;while(a<=b){const c=a+b>>1;if(w.t[c]<=s){fr=c;a=c+1}else b=c-1}}else fr=Math.floor((t.tstep==='sec'?i/FPS:Math.max(0,beats-1))/t.tn)%w.w.length}}m.V[i]=fr;
    const X0=m.cx*W,Y0=m.cy*H,rx=Math.max(0,W/2-aw)*tv,ry=Math.max(0,H/2-ah)*tv;m.p+=dt*.9;const p=m.p;let x=X0,y=Y0,a=0;
@@ -404,12 +434,13 @@ function build1(){
    else if(m.path==='ripple'){a=.02*Math.sin(TAU*p*.8)}
    else if(m.path==='solitaire'){const rnd=()=>(m.seed=m.seed*16807%2147483647)/2147483647,deal=()=>{const d=m.nc++%2?1:-1;m.card={x:X0-d*W*(.1+.3*rnd())*(ne>1?.3:1),y:Math.max(ah,Y0-H/2+ah)+rnd()*H*.15,vx:d*(160+rnd()*330)*(W/1000)*(.35+.65*tv),vy:-rnd()*200}};if(!m.card)deal();const c=m.card,d=dt*2.2;c.vy+=1500*(H/1000)*d;c.x+=c.vx*d;c.y+=c.vy*d;const fl=H*(1+S.oy)-ah;if(c.y>fl&&c.vy>0){c.y=fl;c.vy*=-.82}if(c.x<-aw*1.1||c.x>W+aw*1.1)deal();x=c.x;y=c.y}
    else{x+=u*.12*tv*Math.sin(TAU*p*.5);y+=u*.12*tv*Math.sin(TAU*p*.37)}
+   if(reach!==1){x=X0+(x-X0)*reach;y=Y0+(y-Y0)*reach}
    if(e.shake){x+=Math.sin(i*2.4+ei)*Math.cos(i*.71)*e.shake*u*.07;y+=Math.sin(i*1.9+2+ei)*Math.cos(i*.53)*e.shake*u*.07}
-   y-=e.hop*u*.22;m.X[i]=x/W;m.Y[i]=y/H;m.Z[i]=1+e.size*.5;m.A[i]=e.spin*.6*Math.sin(TAU*i/240)+(S.turn&&(m.path==='circle'||m.path==='orbit')?a:m.path==='ripple'?a:0);
-   if(i%gap===0){const k=m.st.length,h=ne>1?k*5+ei:k,j=k+ei+flip*(S.between?2:1),ink=S.between&&k%2===0,on=J&&S.omode!=='none'&&S.omode!=='front'||S.omode==='all'||S.omode==='every'&&k%S.every===0||S.omode==='random'&&hash(h,1)*100<S.ochance;if(on)m.no++;
+   y-=e.hop*u*.22;m.X[i]=x/W;m.Y[i]=y/H;m.Z[i]=(1+e.size*.5)*grow;m.A[i]=twist+e.spin*.6*Math.sin(TAU*i/240)+(S.turn&&(m.path==='circle'||m.path==='orbit')?a:m.path==='ripple'?a:0);
+   if(i%gap===0){const k=m.st.length,h=ne>1?k*5+ei:k,j=k+ei+flip*(S.between?2:1),ink=S.between&&k%2===0,on=J&&S.omode!=='none'&&S.omode!=='front'||S.omode==='all'||S.omode==='every'&&k%S.every===0||S.omode==='random'&&hash(h,1)*100<S.ochance*(1-.8*ca)||dp>.4&&S.omode!=='none'&&S.omode!=='front';if(on)m.no++;
     m.st.push({i,k,e:ei,it:ti,fr,c:ink?-1:t.cm==='random'?Math.floor(hash(h,9)*WILD.length):S.between?j>>1:j,o:on,lo:S.lpick==='random'?Math.floor(hash(h,2)*97):m.no,w:S.lvar?[.45,1,1.9][Math.floor(hash(h,3)*3)]:1,t:S.texOn!=='front'&&hash(h,4)*100<S.texPart,b:beats,r:J})}});
   if(i%gap===0)hit=false};
- sim={N,R,B,E,em,gap,inf,trail,its,live,upto:0,step,run(to){to=Math.min(T,to);while(this.upto<to)step(this.upto++)}};if(live)sim.run(song.N);else{sim.run(T);if(pos>=N)pos=0}}
+ sim={N,R,B,E,vis,da,ds,em,gap,inf,trail,its,live,upto:0,step,run(to){to=Math.min(T,to);while(this.upto<to)step(this.upto++)}};if(live)sim.run(song.N);else{sim.run(T);if(pos>=N)pos=0}}
 const BG={white:'#ffffff',black:'#000000',grey:'#383838'};
 class Painter{ // keeps shapes already coloured at the output size
  constructor(W,H,s,q){Object.assign(this,{W,H,s,q,im:{...IM},sp:new Map(),px:0,acc:null,k:-1,g0:new Map()});this.u=Math.min(W,H);this.o=Math.max(1,Math.min(1.15*(1+(s.trail<INF?Math.max(0,s.tail):0)/100*1.1),2200/(s.size/100*this.u)));if(q.em.some(m=>m.path==='ripple'))this.o=Math.max(this.o,Math.min(2.2,1500/(s.size/100*this.u)));this.rr=Math.max(.006*this.u*this.o,s.lw/2000*this.u*this.o);
@@ -435,11 +466,13 @@ class Painter{ // keeps shapes already coloured at the output size
   if(G.m.b)g.drawImage(this.tint(G,'body',0,1,s.paperC),x,y);g.drawImage(this.tint(G,'ink',0,1,c,tx,tc),x,y)}
  back(g,I){const{W,H,s,q}=this,b=this.im.bg;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,W,H);if(s.bg==='clear')return;g.fillStyle=BG[s.bg]||(s.bg==='color'?s.bgcs[s.bgAnim==='still'?0:this.bc(s.bgAnim==='beat'?q.B[I]:s.bgAnim==='sec'?Math.floor(I/FPS):q.E[I])]:'#383838');g.fillRect(0,0,W,H);
   if(s.bg==='image'&&b){const k=Math.max(W/b.width,H/b.height);g.imageSmoothingQuality='high';g.drawImage(b,(W-b.width*k)/2,(H-b.height*k)/2,b.width*k,b.height*k);if(s.bgDim){g.fillStyle='rgba(0,0,0,'+s.bgDim/100+')';g.fillRect(0,0,W,H)}}}
+ burst(g,I,bt){const q=this.q,a=q.da[I];if(a<0)return;const p=a/BURST,w=Math.min(1,(1-p)*2.2);g.save();for(let e=0;e<q.em.length;e++){const m=q.em[e];for(let j=0;j<4;j++){const r=clamp(p*1.5-j*.13,0,1);if(!r)continue;g.globalAlpha=w;this.stamp(g,{e,it:m.I[I],fr:m.V[I],i:I,k:j,c:j,o:true,lo:j,w:1,t:false},1+(1-Math.pow(1-r,2.2))*(4.6-j*.75)*(.5+.5*q.ds[I]),bt,I)}}g.restore()} // the drop: big copies fly out from the artwork
+ flash(g,I){const{W,H,s,q}=this,a=q.da[I];if(a<0||s.bg==='clear')return;g.globalAlpha=Math.pow(1-a/BURST,1.6)*Math.min(1,q.ds[I]*1.1);g.fillStyle=s.colors[0];g.fillRect(0,0,W,H);g.globalAlpha=1}
  layer(n){const o=this[n]||=new OffscreenCanvas(this.W,this.H),g=o.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;return[o,g]}
- draw(g,n){const{W,H,s,q}=this,I=Math.min(n+q.R,q.upto-1),K=Math.floor(I/q.gap),bt=q.B[I];this.back(g,I);const fx=s.kal!=='none',ES=q.em;let G=g,lay;if(fx){[lay,G]=this.layer('fx');G.clearRect(0,0,W,H)}
-  if(q.inf){const[acc,ag]=this.layer('acc');if(K<this.k){ag.clearRect(0,0,W,H);this.k=-1}while(this.k<K){this.k++;for(const m of ES){const t=m.st[this.k];if(t&&m.path!=='ripple')this.stamp(ag,t,1,t.b,t.i)}}G.setTransform(1,0,0,1,0,0);G.drawImage(acc,0,0);this.water(G,I,K)}
-  else{const L=q.trail*q.gap,al=a=>Math.pow(1-a,s.fade/40);let b=G,buf,pv=0;if(s.fade){[buf,b]=this.layer('buf');b.clearRect(0,0,W,H)}this.water(G,I,K); // the fade dims everything already drawn, so newer echoes stay solid
-   const ev=Math.max(1,Math.floor(q.trail/30)),k0=Math.max(0,K-q.trail+1);
+ draw(g,n){const{W,H,s,q}=this,I=Math.min(n+q.R,q.upto-1),K=Math.floor(I/q.gap),bt=q.B[I];this.back(g,I);this.flash(g,I);const fx=s.kal!=='none',ES=q.em;let G=g,lay;if(fx){[lay,G]=this.layer('fx');G.clearRect(0,0,W,H)}
+  if(q.inf){const[acc,ag]=this.layer('acc');if(K<this.k){ag.clearRect(0,0,W,H);this.k=-1}while(this.k<K){this.k++;for(const m of ES){const t=m.st[this.k];if(t&&m===ES[0]&&this.k&&q.da[t.i]>=0&&q.da[t.i]<q.gap)ag.save(),ag.setTransform(1,0,0,1,0,0),ag.clearRect(0,0,W,H),ag.restore();if(t&&m.path!=='ripple')this.stamp(ag,t,1,t.b,t.i)}}G.setTransform(1,0,0,1,0,0);G.drawImage(acc,0,0);this.burst(G,I,bt);this.water(G,I,K)}
+  else{const L=q.trail*q.gap,al=a=>Math.pow(1-a,s.fade/40);let b=G,buf,pv=0;if(s.fade){[buf,b]=this.layer('buf');b.clearRect(0,0,W,H)}this.burst(G,I,bt);this.water(G,I,K); // the fade dims everything already drawn, so newer echoes stay solid
+   const ev=Math.max(1,Math.floor(q.trail/30)),k0=Math.max(0,K-Math.max(1,Math.round(q.trail*q.vis[I]))+1);
    for(let k=k0;k<=K;k++){const a=clamp((I-k*q.gap)/L,0,1);if(s.fade&&(k-k0)%ev===0){const v=al(a);if(k>k0&&v>0){b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='destination-out';b.globalAlpha=clamp(1-pv/v,0,1);b.fillRect(0,0,W,H);b.globalCompositeOperation='source-over';b.globalAlpha=1}pv=v}
     for(const m of ES){const t=m.st[k];if(t&&m.path!=='ripple'&&!this.stale(t,m,I))this.stamp(b,t,s.tail<0?1+s.tail/100*a:1+s.tail/100*a*2.2,bt,I)}}if(s.fade){G.setTransform(1,0,0,1,0,0);G.drawImage(buf,0,0)}}
   ES.forEach((m,e)=>this.stamp(G,{e,it:m.I[I],fr:m.V[I],k:0,w:1,lo:0},1,bt,I,true));if(fx)this.mirror(g,lay,n);g.setTransform(1,0,0,1,0,0)}
@@ -495,6 +528,8 @@ if(self.visualViewport){const fit=()=>{document.documentElement.style.setPropert
 $('filefont').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('fontmsg');try{const id=await addFont(f);m.hidden=true;db(q=>q.put(f,'ft:'+f.name)).catch(()=>{});set({font:id});for(const t of S.items)if(AS.get(t.id)?.txt)AS.get(t.id).ver++;dirty=true}catch{m.hidden=false;m.textContent=f.name+' could not be read. Use a TTF, OTF, WOFF or WOFF2 font.'}};$('fontup').onclick=()=>$('filefont').click();
 let tp=null;$('taptime').onclick=()=>{if(!song||song.live)return;const t=cur();if(!tp){const L=t.txt.replace(TS,'').split(/\r?\n/).map(q=>q.trim()).filter(Boolean);tp={L,at:[],id:t.id};sound=true;$('snd').setAttribute('aria-pressed',true);part(0,song.dur);if(!playing)setPlay(true);frame0();$('tapinfo').textContent='Tap when you hear: '+L[0];$('taptime').textContent='Now';return}
  tp.at.push(S.start+pos/FPS);const n=tp.L[tp.at.length];if(n){$('tapinfo').textContent='Next: '+n;return}const x=tp.L.map((l,i)=>`[${String(Math.floor(tp.at[i]/60)).padStart(2,'0')}:${(tp.at[i]%60).toFixed(2).padStart(5,'0')}]${l}`).join('\n');sel=tp.id;tp=null;set({txt:x,tstep:'time'});$('taptime').textContent='Tap the lines in time';$('tapinfo').textContent='Done. The times are written in the text.'};
+$('godrop').onclick=()=>{const d=[...(song?.D?.drops||[])].sort((a,b)=>b.s-a.s)[0];if(!d)return;const l=Math.max(12,Math.min(clipLen(),30)),a=Math.max(0,d.n/FPS-l*.55);part(a,a+l);frame0()};
+const dropsUI=()=>{const d=song?.live?null:song?.D?.drops;$('godrop').hidden=!d?.length;$('dynmsg').textContent=!d?'Live sound is judged as it plays.':d.length?(d.length>1?'Drops at ':'Drop at ')+d.slice(0,8).map(q=>mmss(q.n/FPS)).join(', ')+(d.length>8?' and more':'')+'.':'No drop found in this song.'};
 $('gomic').onclick=()=>goLive('mic');$('gotab').onclick=()=>goLive('tab');$('livein').onchange=()=>{if(LV)goLive('mic')};$('golive0').onclick=()=>stopLive();$('spgo').onclick=()=>speech(!SR);$('splang').onchange=()=>{if(SR){speech(false);setTimeout(()=>speech(true),400)}};
 let clipKey='';
 function fitCv(){const b=$('view'),cs=getComputedStyle(b),[a,c]=ratio(),aw=b.clientWidth-parseFloat(cs.paddingLeft)*2-4,ah=b.clientHeight-parseFloat(cs.paddingBottom)-4,pw=Math.min(aw,ah*a/c),sc=Math.max(50,pw)/a,d=Math.min(2,devicePixelRatio||1),W=Math.round(Math.min(sc*a*d,a>=c?1080*a/c:1080)),H=Math.round(W*c/a);
@@ -510,12 +545,14 @@ const ro=new ResizeObserver(()=>{pa=null;if(!sim)shown=-1;tl0k=''});ro.observe($
 const T0=$('tl0'),T1=$('tl1'),BC=['#ff3098','#40ff5b','#2db6ee','#d7ce79'];let tl0k='',T0img=null,vw=null;
 const view=()=>{if(drag&&vw)return vw;const l=clipLen(),p=Math.max(.4,l*.14);return vw=[S.start-p,S.start+l+p]};
 function prep(c){const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
+function sections(g,w,y,h,X,bot){const D=song.D;if(!S.dyn||!D)return;const px=X(1)-X(0),st=Math.max(6,Math.round(3*FPS/px));let a=0;for(let n=0;n<song.N;n+=st){const x=X(n/FPS),x1=X((n+st)/FPS);if(x1<0||x>w)continue;const c=D.t[n]>.02?'#ffd400':D.c[n]>.5?'#8fdcff':'';if(c){g.fillStyle=c;g.fillRect(x,y,x1-x+.5,h)}}for(const d of D.drops){g.fillStyle='#ff9a3d';g.fillRect(X(d.n/FPS)-1.5,bot>y+h+6?y:0,3,bot>y+h+6?bot-y:bot)}}
 function drawTl(){if(!song)return;if(song.live){drawLive();return}const l=clipLen(),now=S.start+pos/FPS;$('t-n').textContent=mmt(now,1);
  {const[g,w,h]=prep(T0);if(w){const key=song.name+song.N+w+h;if(tl0k!==key){tl0k=key;const d=devicePixelRatio||1;T0img=new OffscreenCanvas(T0.width,T0.height);const q=T0img.getContext('2d');q.scale(d,d);q.fillStyle='#8f8cd0';for(let x=0;x<w;x+=3){let m=0;const a=Math.floor(x/w*song.N),z=Math.max(a+1,Math.floor((x+3)/w*song.N));for(let i=a;i<z&&i<song.N;i++)m=Math.max(m,song.E[0][i]*.6+song.E[1][i]*.3+song.E[2][i]*.2);const y=Math.max(1,Math.min(1,m)*(h-6));q.fillRect(x,(h-y)/2,2,y)}}
-  g.drawImage(T0img,0,0,w,h);const a=S.start/song.dur*w,z=Math.max(a+4,(S.start+l)/song.dur*w);g.fillStyle='rgba(255,48,152,.45)';g.fillRect(a,0,z-a,h);g.strokeStyle='#ff3098';g.lineWidth=2;g.strokeRect(a+1,1,z-a-2,h-2);g.fillStyle='#fff';g.fillRect(now/song.dur*w-1,0,2,h)}}
+  g.drawImage(T0img,0,0,w,h);sections(g,w,h-3,3,t=>t/song.dur*w,h);const a=S.start/song.dur*w,z=Math.max(a+4,(S.start+l)/song.dur*w);g.fillStyle='rgba(255,48,152,.45)';g.fillRect(a,0,z-a,h);g.strokeStyle='#ff3098';g.lineWidth=2;g.strokeRect(a+1,1,z-a-2,h-2);g.fillStyle='#fff';g.fillRect(now/song.dur*w-1,0,2,h)}}
  {const[g,w,h]=prep(T1),[v0,v1]=view(),k=w/(v1-v0),X=t=>(t-v0)*k,top=h<80?17:20,bot=h-(sim&&!sim.live&&sim.its.length>1?12:3),rows=3,rh=(bot-top)/rows,a=X(S.start),z=X(S.start+l);
   g.fillStyle='#1f1b5e';g.fillRect(0,top,w,bot-top);const bw=Math.max(2,Math.min(8,k/FPS*2-1));
   for(let x=0;x<w;x+=bw+1){const t=v0+x/k;if(t<0||t>=song.dur)continue;const i0=Math.floor(t*FPS),i1=Math.max(i0+1,Math.floor((v0+(x+bw+1)/k)*FPS));for(let b=0;b<rows;b++){let m=0;for(let i=i0;i<i1&&i<song.N;i++)m=Math.max(m,song.E[b][i]);const q=Math.max(1,Math.min(1,m)*(rh-3));g.fillStyle=BC[b];g.fillRect(x,top+rh*(b+1)-q,bw,q)}}
+  sections(g,w,top,3,X,bot);
   g.fillStyle='#d7ce79';for(let i=Math.max(0,Math.floor(v0*FPS));i<Math.min(song.N,v1*FPS);i++)if(song.beats[i])g.fillRect(X(i/FPS)-1,top-5,2,5);
   const step=[.1,.25,.5,1,2,5,10,15,30,60,120,300].find(s=>s*k>=62)||600;g.font='10px Michroma,sans-serif';g.textBaseline='top';g.fillStyle='#fff';for(let t=Math.max(0,Math.ceil(v0/step)*step);t<=Math.min(song.dur,v1);t+=step){const x=X(t);g.fillRect(x,top-8,1,8);g.fillText(step<1?mmt(t,step===.25?2:1):mmss(t),Math.min(w-34,x+4),1)}
   if(sim&&sim.its.length>1){let s=0;for(let n=1;n<=sim.N;n++)if(n===sim.N||sim.em[0].I[n+sim.R]!==sim.em[0].I[s+sim.R]){const q=sim.em[0].I[s+sim.R];g.fillStyle=WILD[q%WILD.length];const x0=X(S.start+s/FPS),x1=X(S.start+n/FPS);g.fillRect(x0,bot+2,x1-x0-1,10);s=n}}

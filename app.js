@@ -11,7 +11,7 @@ const DEF={items:[],dyn:75,npts:1,pts:newPts(),auto:'off',ring:'logo',shMove:tru
  trail:44,gap:5,fade:0,tail:0,size:46,path:'zigzag',speed:40,travel:60,turn:false,ox:0,oy:0,
  bassTo:'size',bassAmt:45,midTo:'speed',midAmt:50,highTo:'shake',highAmt:25,beat:true,
  sound:'beat',start:0,len:15,shape:'1:1',res:'1080',fps:'60'};
-const ITEM={kind:'file',shp:'heart',txt:'DIGI POP',font:'snow',tsplit:'word',tcase:true,tstep:'beat',tn:1,tfit:false,tkeep:true,cut:'none',thr:128,detail:0,blur:0,invert:false,solid:false,paper:false,cm:'shared',cols:['#ff3098','#ffd400','#00ce65'],iink:'#000000',vs:0,vl:5};
+const ITEM={kind:'file',bw:true,dye:false,gsp:100,shp:'heart',txt:'DIGI POP',font:'snow',tsplit:'word',tcase:true,tstep:'beat',tn:1,tfit:false,tkeep:true,cut:'none',thr:128,detail:0,blur:0,invert:false,solid:false,paper:false,cm:'shared',cols:['#ff3098','#ffd400','#00ce65'],iink:'#000000',vs:0,vl:5};
 const PRE={
  'DIGI POP':{path:'zigzag',trail:44,gap:5,fade:0,tail:0,size:46,speed:40,travel:60,between:true},
  Solitaire:{path:'solitaire',trail:INF,gap:3,fade:0,tail:0,size:30,speed:50,travel:100,between:false},
@@ -47,6 +47,7 @@ const UI={
  'g-swap':[['swap','Next one comes','s',[['beat','After a number of beats'],['sec','After a number of seconds'],['echo','After a number of echoes']]],['swapN','How many','r',1,32,1,v=>v],['swapRand','Random order','t']],
  'g-vid':[['vs','Clip starts at','r',0,10,.1,v=>mmt(v)],['vl','Clip length','r',.5,30,.5,v=>v+' s']],
  'g-cut':[['cut','Cut out','s',[['none','Nothing, keep the whole picture'],['face','Just the face'],['subject','The person or object'],['plain','Remove a plain background']]]],
+ 'g-bw':[['bw','Threshold: turn it into a black shape','t']],'g-dye':[['dye','Echoes in the echo colours','t']],'g-gif':[['gsp','Speed of the GIF','r',25,400,5,pc]],
  'g-mask':[['thr','Threshold','r',1,254,1,v=>v],['detail','Detail in photos','r',0,100,1,pc],['blur','Smooth edges','r',0,20,1,v=>v],['invert','Swap black and white','t'],['solid','Fill holes inside','t'],['paper','Colour the light parts','t']],
  'g-icol':[['cm','Colours','s',[['shared','Same as the others'],['own','Its own colours'],['random','Random colours']]]],
  'g-col':[['between','Front colour between each colour','t'],['cpulse','Colours pulse on every beat','t']],
@@ -108,8 +109,8 @@ function sync(){
  const tx=it?.kind==='text';$('txtbox').hidden=!tx;$('shapebox').hidden=tx;if(tx&&document.activeElement!==$('txt'))$('txt').value=it.txt;show('tn',tx&&(it.tstep==='beat'||it.tstep==='sec')&&it.tsplit!=='all');show('tstep',tx&&it.tsplit!=='all');$('tapbox').hidden=!(tx&&it.tstep==='time');$('sperow').hidden=!(tx&&it.tstep==='live');ptsUI();dropsUI();
  for(const k of['kzoom','kang','kspin'])show(k,S.kal!=='none');show('kseg',['kal','ring','tile','drop'].includes(S.kal));
  $('bgcw').hidden=S.bg!=='color';show('bgDim',S.bg==='image');$('bgup').hidden=S.bg!=='image'&&!!IM.bg;if(S.bg!=='image')$('bgmsg').hidden=true;else if(!IM.bg){$('bgmsg').hidden=false;$('bgmsg').textContent='Upload a background image, or the background stays grey.'}
- $('swapbox').hidden=S.items.length<2;$('vidbox').hidden=!vid;show('cut',!vid||true);for(const o of $('cut').options)o.disabled=!!vid&&(o.value==='face'||o.value==='subject');
- $('icols').hidden=it?.cm!=='own';$('itall').hidden=S.items.length<2;
+ $('swapbox').hidden=S.items.length<2;$('vidbox').hidden=!vid;show('cut',!vid||true);for(const o of $('cut').options)o.disabled=!!A?.mov&&(o.value==='face'||o.value==='subject');
+ $('icols').hidden=it?.cm!=='own';$('thrbox').hidden=!it?.bw;$('orgbox').hidden=!!it?.bw;$('gifbox').hidden=!A?.gif;$('itall').hidden=S.items.length<2;
  const ix=S.items.indexOf(it);$('itl').disabled=ix<1;$('itr').disabled=ix<0||ix>=S.items.length-1;$('itembox').hidden=!it;$('itall0').hidden=!it;$('noart').hidden=!!it;
  $('itname').textContent=A?(S.items.length>1?ix+1+'. ':'')+A.name:'';$('hint').hidden=!(A?.photo&&it.cut==='none');$('hint').textContent='This looks like a photo. Cut out the face, or the person or object, for a clean shape.';
  for(const b of $('pres').children)b.setAttribute('aria-pressed',Object.entries(PRE[b.dataset.p]).every(([k,v])=>S[k]===v));
@@ -197,8 +198,8 @@ function box(a,w,h,r){const o=new Uint8ClampedArray(a.length),q=2*r+1;
  for(let y=0;y<h;y++){let s=0,p=y*w;for(let i=-r;i<=r;i++)s+=a[p+clamp(i,0,w-1)];for(let x=0;x<w;x++){o[p+x]=s/q;s+=a[p+Math.min(w-1,x+r+1)]-a[p+Math.max(0,x-r)]}}
  const z=new Uint8ClampedArray(a.length);for(let x=0;x<w;x++){let s=0;for(let i=-r;i<=r;i++)s+=o[x+w*clamp(i,0,h-1)];for(let y=0;y<h;y++){z[x+y*w]=s/q;s+=o[x+w*Math.min(h-1,y+r+1)]-o[x+w*Math.max(0,y-r)]}}return z}
 const scr=new OffscreenCanvas(8,8),sx=scr.getContext('2d',{willReadFrequently:true});
-function frameOf(A,f){if(!A.vid)return A.F;const c=A.frames[f%A.frames.length],k=Math.min(2,720/Math.max(c.width,c.height)),w=Math.round(c.width*k),h=Math.round(c.height*k);if(scr.width!==w||scr.height!==h){scr.width=w;scr.height=h}sx.imageSmoothingQuality='high';sx.globalCompositeOperation='copy';sx.drawImage(c,0,0,w,h);return gray(sx.getImageData(0,0,w,h))}
-function alphaOf(A,F,s){if(s.cut==='none')return F.A;const c=s.cut==='plain'?(A.vid?plain(F):A.cuts.plain||=plain(F)):A.cuts[s.cut];if(!c)return F.A;const o=new Uint8ClampedArray(c.length);for(let i=0;i<o.length;i++)o[i]=F.A[i]*c[i]/255;return o}
+function frameOf(A,f){if(!A.mov)return A.F;const c=A.frames[f%A.frames.length],k=Math.min(2,720/Math.max(c.width,c.height)),w=Math.round(c.width*k),h=Math.round(c.height*k);if(scr.width!==w||scr.height!==h){scr.width=w;scr.height=h}sx.imageSmoothingQuality='high';sx.globalCompositeOperation='copy';sx.drawImage(c,0,0,w,h);return gray(sx.getImageData(0,0,w,h))}
+function alphaOf(A,F,s){if(s.cut==='none')return F.A;const c=s.cut==='plain'?(A.mov?plain(F):A.cuts.plain||=plain(F)):A.cuts[s.cut];if(!c)return F.A;const o=new Uint8ClampedArray(c.length);for(let i=0;i<o.length;i++)o[i]=F.A[i]*c[i]/255;return o}
 /* ---------- text as artwork ---------- */
 let MYF=[];const fontReady=new Map();
 function useFont(k){if(!self.DPFONTS)return;const f=[...FONTS,...MYF].find(q=>q[0]===k)||FONTS[0];for(const[n,b,u] of DPFONTS)if(f[3].includes(n)){const id=n+u;if(fontReady.has(id))continue;fontReady.set(id,1);const F=new FontFace(n,Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,u?{unicodeRange:u}:{unicodeRange:'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122'});document.fonts.add(F);F.load().then(()=>{for(const A of AS.values())if(A.txt)A.ver++;dirty=true;lastPrev='';$('strip').dataset.k='';sync();prev()},()=>{})}}
@@ -217,9 +218,14 @@ function textMask(t,f){const{w}=words(t),F=[...FONTS,...MYF].find(q=>q[0]===t.fo
  g.scale(k,k);g.font=css;g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';g.translate((W0+P*.5)/2,P*1.05);g.scale(X,1);L.forEach((l,i)=>{g.fillText(l,0,i*lh);if(F[5]){g.lineWidth=P*F[5];g.strokeText(l,0,i*lh)}});
  const d=g.getImageData(0,0,w1,h1).data;let x0=w1,y0=h1,x1=-1,y1=-1;for(let y=0,i=3;y<h1;y++)for(let x=0;x<w1;x++,i+=4)if(d[i]>60){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return null;
  const m={c,b:null,x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};if(!t.tfit&&w.length>1){const big=Math.max(...w.slice(0,400).map(q=>q.trim()?wid(q):0));m.nm=Math.max(m.w,m.h,Math.min(big,P*7)*k)}return m}
-const MK=['txt','font','tsplit','tcase','tfit','cut','thr','detail','blur','invert','solid','paper'];
-function maskOf(s,f=0){const A=AS.get(s.id);if(!A?.ok)return null;if(f<0)return null;f=A.vid?f%A.frames.length:A.txt?(t=>t?f%t:0)(words(s).w.length):0;const key=MK.map(k=>s[k]).join()+(s.cut in A.cuts)+(A.ver||0);if(A.mkey!==key){A.mkey=key;A.masks.clear();A.mid=uid()}
- let m=A.masks.get(f);if(m!==undefined)return m;m=A.txt?textMask(s,f):mask(A,frameOf(A,f),s);if(m)m.id=A.mid+f;A.masks.set(f,m);if(A.masks.size>140)A.masks.delete(A.masks.keys().next().value);return m}
+const MK=['bw','txt','font','tsplit','tcase','tfit','cut','thr','detail','blur','invert','solid','paper'];
+function maskOf(s,f=0){const A=AS.get(s.id);if(!A?.ok)return null;if(f<0)return null;f=A.mov?f%A.frames.length:A.txt?(t=>t?f%t:0)(words(s).w.length):0;const key=MK.map(k=>s[k]).join()+(s.cut in A.cuts)+(A.ver||0);if(A.mkey!==key){A.mkey=key;A.masks.clear();A.mid=uid()}
+ let m=A.masks.get(f);if(m!==undefined)return m;m=A.txt?textMask(s,f):s.bw?mask(A,frameOf(A,f),s):full(A,f,s);if(m)m.id=A.mid+f;A.masks.set(f,m);if(A.masks.size>140)A.masks.delete(A.masks.keys().next().value);return m}
+/* threshold off: the picture keeps its own colours, only the cut-out applies */
+function full(A,f,s){const src=A.mov?A.frames[f]:A.raw;let c=src,x0=0,y0=0,x1=src.width-1,y1=src.height-1;
+ if(s.cut!=='none'){const F=frameOf(A,f),al=alphaOf(A,F,s),{w,h}=F;c=new OffscreenCanvas(w,h);const g=c.getContext('2d'),im=new ImageData(new Uint8ClampedArray(F.d),w,h);for(let i=0;i<w*h;i++)im.data[i*4+3]=al[i];g.putImageData(im,0,0);x1=w-1;y1=h-1;
+  if(!A.mov){x0=w;y0=h;x1=y1=-1;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(al[i]>60){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return null}}
+ return{c,b:null,full:true,x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}}
 function mask(A,F,s){const{w,h}=F,n=w*h,al=alphaOf(A,F,s),L=tone(F,s.detail);let v=new Uint8ClampedArray(n);for(let i=0;i<n;i++){const l=s.invert?255-L[i]:L[i];v[i]=al[i]<8?255:255-(255-l)*al[i]/255}
  if(s.blur)v=box(box(v,w,h,s.blur),w,h,s.blur);const a=new Uint8ClampedArray(n);for(let i=0;i<n;i++)a[i]=Math.min(al[i]<250&&al[i]>7?al[i]:255,255*((s.thr-v[i])/24+.5));
  const fill=a=>{const o=new Uint8Array(n),q=new Int32Array(n);let t=0;const p=i=>{if(!o[i]&&a[i]<128){o[i]=1;q[t++]=i}};for(let x=0;x<w;x++){p(x);p(n-1-x)}for(let y=0;y<h;y++){p(y*w);p(y*w+w-1)}
@@ -227,9 +233,9 @@ function mask(A,F,s){const{w,h}=F,n=w*h,al=alphaOf(A,F,s),L=tone(F,s.detail);let
  const body=s.paper?(A.alpha||s.cut!=='none'?al:fill(a)):null;if(s.solid)a.set(fill(a));
  let x0=w,y0=h,x1=-1,y1=-1;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(a[i]>100||body&&body[i]>100){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  const cvs=a=>{const c=new OffscreenCanvas(w,h),g=c.getContext('2d'),im=g.createImageData(w,h);for(let i=0;i<n;i++)im.data[i*4+3]=a[i];g.putImageData(im,0,0);return c};
- if(A.vid)return{c:cvs(a),b:body&&cvs(body),x:0,y:0,w,h};if(x1<0)return null;return{c:cvs(a),b:body&&cvs(body),x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}}
+ if(A.mov)return{c:cvs(a),b:body&&cvs(body),x:0,y:0,w,h};if(x1<0)return null;return{c:cvs(a),b:body&&cvs(body),x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}}
 let lastPrev='';function prev(){const t=cur();if(!t)return;const A=AS.get(t.id);if(!A?.ok)return;const m=maskOf(t,0),key=t.id+A.mkey;if(key===lastPrev)return;lastPrev=key;if(A.txt){say('');return}say(m?'':'Nothing is dark enough at this threshold. Raise it, or swap black and white.');
- const src=A.vid?A.frames[0]:A.raw;for(const[id,c] of[['pa',src],['pb',m?.c]]){const q=$(id).getContext('2d');q.fillStyle=id==='pa'&&A.alpha&&A.auto.invert?'#2d297b':'#fff';q.fillRect(0,0,320,240);if(c){const k=Math.min(300/c.width,220/c.height);q.imageSmoothingQuality='high';q.drawImage(c,160-c.width*k/2,120-c.height*k/2,c.width*k,c.height*k)}}}
+ const src=A.mov?A.frames[0]:A.raw;for(const[id,c] of[['pa',src],['pb',m?.c]]){const q=$(id).getContext('2d');q.fillStyle=id==='pa'&&A.alpha&&A.auto.invert?'#2d297b':'#fff';q.fillRect(0,0,320,240);if(c){const k=Math.min(300/c.width,220/c.height);q.imageSmoothingQuality='high';q.drawImage(c,160-c.width*k/2,120-c.height*k/2,c.width*k,c.height*k)}}}
 $('autothr').onclick=()=>{const t=cur(),A=AS.get(t?.id);if(!A?.ok||A.txt)return;const F=frameOf(A,0),o=otsu(tone(F,t.detail),alphaOf(A,F,t));set({thr:t.invert?255-o:o})};
 
 /* ---------- cut out a face or object, on this device ---------- */
@@ -261,17 +267,17 @@ function plain({w,h,d}){const n=w*h,r=new Uint8ClampedArray(n).fill(255),q=new I
  for(let k=0;k<t;k++){const i=q[k],x=i%w;if(x)p(i-1);if(x<w-1)p(i+1);if(i>=w)p(i-w);if(i<n-w)p(i+w)}return box(r,w,h,1)}
 const tell=t=>{$('cutmsg').textContent=t;$('cutmsg').hidden=!t};let cutQ=Promise.resolve();
 const cutNow=id=>cutQ=cutQ.then(()=>cutRun(id));
-async function cutRun(id){const t=S.items.find(q=>q.id===id),A=AS.get(id),m=t?.cut;if(!t||!A||A.vid||m==='none'||m==='plain'||A.cuts[m])return true;
+async function cutRun(id){const t=S.items.find(q=>q.id===id),A=AS.get(id),m=t?.cut;if(!t||!A||A.mov||m==='none'||m==='plain'||A.cuts[m])return true;
  tell('');wait('Finding the '+(m==='face'?'face':'person or object'));$('cut').disabled=true;await new Promise(r=>setTimeout(r,60));let c=null,ok=true;
  try{await cutLib();c=m==='face'?await face(A):await subject(A)}catch(e){console.warn(e);ok=false}$('cut').disabled=false;wait('');
  if(c){A.cuts[m]=c;dirty=true;sync();prev();return true}tell(ok?'No face found in this picture. Try a larger, front-facing photo, or cut out the person or object.':'The cut-out tool could not run in this browser. Try removing a plain background instead.');if(S.items.find(q=>q.id===id)?.cut===m)quiet(id,{cut:'none'});return false}
 async function pickCut(v){const t0=cur(),id=t0.id,A=AS.get(id);tell('');if(v==='none'){set({cut:v,...A.auto,paper:false,detail:0});return}
- set({cut:v});if(v!=='plain'&&!await cutNow(id))return;const t=S.items.find(q=>q.id===id);if(!t||t.cut!==v)return;const ph=A.photo&&v!=='plain',F=frameOf(A,0),o=otsu(tone(F,ph?35:0),alphaOf(A,F,t));quiet(id,{detail:ph?35:0,invert:false,paper:ph,thr:ph?o:Math.max(o,v==='plain'&&!A.photo&&!A.vid?200:o)})}
+ set({cut:v});if(v!=='plain'&&!await cutNow(id))return;const t=S.items.find(q=>q.id===id);if(!t||t.cut!==v)return;const ph=A.photo&&v!=='plain',F=frameOf(A,0),o=otsu(tone(F,ph?35:0),alphaOf(A,F,t));quiet(id,{detail:ph?35:0,invert:false,paper:ph,thr:ph?o:Math.max(o,v==='plain'&&!A.photo&&!A.mov?200:o)})}
 
 /* ---------- short clips from a video ---------- */
 const seekTo=(v,t)=>new Promise((ok,no)=>{const k=setTimeout(()=>no(new Error('seek')),8000);v.onseeked=()=>{clearTimeout(k);ok()};v.currentTime=t});
 async function vidAsset(f,name){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(f);await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;setTimeout(no,20000)});
- if(!isFinite(v.duration)){await seekTo(v,1e7);if(!isFinite(v.duration))v.dur=v.currentTime}if(!v.videoWidth)throw 0;return{vid:v,file:f,name,dur:v.dur||v.duration,cuts:{},masks:new Map(),ok:false,ver:0,frames:[]}}
+ if(!isFinite(v.duration)){await seekTo(v,1e7);if(!isFinite(v.duration))v.dur=v.currentTime}if(!v.videoWidth)throw 0;return{vid:v,mov:true,file:f,name,dur:v.dur||v.duration,cuts:{},masks:new Map(),ok:false,ver:0,frames:[]}}
 let clipQ=Promise.resolve();const clip=id=>clipQ=clipQ.then(()=>clipRun(id)).catch(e=>{console.warn(e);wait('');say('This part of the video could not be read. Try another start time.')});
 async function clipRun(id){const t=S.items.find(q=>q.id===id),A=AS.get(id);if(!t||!A)return;const v=A.vid,s=clamp(t.vs,0,Math.max(0,A.dur-.2)),len=Math.min(t.vl,A.dur-s),N=Math.max(1,Math.floor(len*VFPS)),k=Math.min(1,400/Math.max(v.videoWidth,v.videoHeight)),w=Math.max(2,Math.round(v.videoWidth*k)),h=Math.max(2,Math.round(v.videoHeight*k)),out=[];
  for(let i=0;i<N;i++){await seekTo(v,Math.min(A.dur-.01,s+(i+.5)/VFPS));const c=new OffscreenCanvas(w,h),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(v,0,0,w,h);out.push(c);if(i%4===0)wait('Reading the clip '+Math.round(i/N*100)+'%');const n=S.items.find(q=>q.id===id);if(!n||n.vs!==t.vs||n.vl!==t.vl){if(!n)wait('');return}}
@@ -423,7 +429,7 @@ function build1(){
   if(song.beats[f]){hit=true;beats++}B[i]=beats;E[i]=Math.floor(i/gap);
   const turn=Math.floor((S.swap==='beat'?Math.max(0,beats-1):S.swap==='sec'?i/FPS:i/gap)/S.swapN),dt=sp*(1+3.5*e.speed)*go/FPS,J=i%gap===0&&hit&&S.beat;if(J)flip++;
   em.forEach((m,ei)=>{const ti=m.fix>=0?m.fix:nextIt(turn+ei)%its.length,A=its[ti].A,t=its[ti].t,[aw,ah]=size[ti];let fr=0;m.I[i]=ti;
-   if(A.vid)fr=Math.floor(n/FPS*VFPS)%A.frames.length;else if(A.txt){const w=words(t);if(t.tstep==='live')fr=A.said.length?A.said.length-1:-1;else if(t.tsplit!=='all'){if(w.t&&t.tstep==='time'){const s=(o0+n)/FPS;fr=-1;let a=0,b=w.t.length-1;while(a<=b){const c=a+b>>1;if(w.t[c]<=s){fr=c;a=c+1}else b=c-1}}else fr=Math.floor((t.tstep==='sec'?i/FPS:Math.max(0,beats-1))/t.tn)%w.w.length}}m.V[i]=fr;
+   if(A.gif){const at=A.at,z=n/FPS*10*t.gsp%at[at.length-1];while(at[fr]<=z&&fr<at.length-1)fr++}else if(A.vid)fr=Math.floor(n/FPS*VFPS)%A.frames.length;else if(A.txt){const w=words(t);if(t.tstep==='live')fr=A.said.length?A.said.length-1:-1;else if(t.tsplit!=='all'){if(w.t&&t.tstep==='time'){const s=(o0+n)/FPS;fr=-1;let a=0,b=w.t.length-1;while(a<=b){const c=a+b>>1;if(w.t[c]<=s){fr=c;a=c+1}else b=c-1}}else fr=Math.floor((t.tstep==='sec'?i/FPS:Math.max(0,beats-1))/t.tn)%w.w.length}}m.V[i]=fr;
    const X0=m.cx*W,Y0=m.cy*H,rx=Math.max(0,W/2-aw)*tv,ry=Math.max(0,H/2-ah)*tv;m.p+=dt*.9;const p=m.p;let x=X0,y=Y0,a=0;
    if(m.path==='zigzag'){x+=rx*(.65*tri(p+.25)+.35*Math.sin(TAU*p));y+=ry*(.8*tri(p*.382+.1)+.2*Math.sin(TAU*p*2))}
    else if(m.path==='bounce'){const c=u*.9;x+=rx*tri(p*c/(W-2*aw+1)*.5+.1);y+=ry*tri(p*c/(H-2*ah+1)*.5+.32)}
@@ -455,6 +461,7 @@ class Painter{ // keeps shapes already coloured at the output size
  tint(G,kind,j,v,c,tex,tc){return this.keep(G.m.id+kind+j+v+c+(tex||'')+(tex?tc:''),G.w,G.h,x=>{const s=this.s,b=kind==='line'?this.grow(G,j,v):this.base(G,kind);x.drawImage(b,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,G.w,G.h);if(!tex)return;
    const own=tex==='own',T=own?this.im.own:tile(tex),k=Math.max(G.w,G.h)*s.texSize/100/(own?Math.max(T.width,T.height):TZ);let t=T;if(!own){t=new OffscreenCanvas(TZ,TZ);const z=t.getContext('2d');z.drawImage(T,0,0);z.globalCompositeOperation='source-in';z.fillStyle=tc===c?(s.colors.find(q=>q!==c)||'#ffffff'):tc;z.fillRect(0,0,TZ,TZ)}
    const l=new OffscreenCanvas(G.w,G.h),y=l.getContext('2d');y.drawImage(b,0,0);y.globalCompositeOperation='source-in';const p=y.createPattern(t,'repeat');p.setTransform(new DOMMatrix([k,0,0,k,0,0]));y.fillStyle=p;y.fillRect(0,0,G.w,G.h);x.globalCompositeOperation=own&&s.texTint?'multiply':'source-over';x.drawImage(l,0,0)})}
+ dye(G,c){return this.keep(G.m.id+'dye'+c,G.w,G.h,x=>{const b=this.base(G,'ink');x.drawImage(b,0,0);x.fillStyle='#808080';x.globalCompositeOperation='saturation';x.fillRect(0,0,G.w,G.h);x.fillStyle='#808080';x.globalCompositeOperation='color-dodge';x.fillRect(0,0,G.w,G.h);x.fillStyle=c;x.globalCompositeOperation='multiply';x.fillRect(0,0,G.w,G.h);x.globalCompositeOperation='destination-in';x.drawImage(b,0,0)})}
  ring(G,c){return this.keep(G.m.id+'ring'+c,G.w,G.h,x=>{const b=this.base(G,G.m.b?'body':'ink'),r=this.rr,n=Math.max(14,Math.ceil(r*3));for(let i=0;i<n;i++)x.drawImage(b,Math.cos(TAU*i/n)*r,Math.sin(TAU*i/n)*r);x.globalCompositeOperation='destination-out';x.drawImage(b,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,G.w,G.h)})}
  stale(t,m,I){const q=this.q.its[t.it];return!!q.A.txt&&!q.t.tkeep&&(t.fr!==m.V[I]||t.it!==m.I[I])}
  pat(a){return a&&(a!=='own'||this.im.own)?a:null}
@@ -463,10 +470,11 @@ class Painter{ // keeps shapes already coloured at the output size
   const at=s.texMode==='beat'?bt:d.k,tc=s.texCs[this.tc(s.texPick==='beat'?bt:d.k)],tx=(head?s.texOn!=='echoes':d.t)&&s.texs.length?this.pat(s.texs[this.tx(at)]):null;
   if((head?s.omode!=='none':d.o)&&this.r>.2){const n=s.lnum,L=s.lines,sh=s.lanim==='beat'?bt:s.lanim==='run'?Math.floor(I/10):0,lt=s.ltexs.length?this.pat(s.ltexs[this.lt(s.texMode==='beat'?bt:head?0:d.k)]):null;
    for(let j=n-1;j>=0;j--){const still=n===1&&head&&s.lanim==='still';let lc=L[(still?0:(head?0:d.lo)+j+sh)%L.length];if(n===1&&lc===c&&L.length>1)lc=L[(L.indexOf(lc)+1)%L.length];g.drawImage(this.tint(G,'line',j,d.w,lc,lt,tc),x,y)}}
+  if(G.m.full){g.drawImage(!head&&(t.dye||d.dye)&&d.c>=0?this.dye(G,c):this.base(G,'ink'),x,y);return}
   if(G.m.b)g.drawImage(this.tint(G,'body',0,1,s.paperC),x,y);g.drawImage(this.tint(G,'ink',0,1,c,tx,tc),x,y)}
  back(g,I){const{W,H,s,q}=this,b=this.im.bg;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,W,H);if(s.bg==='clear')return;g.fillStyle=BG[s.bg]||(s.bg==='color'?s.bgcs[s.bgAnim==='still'?0:this.bc(s.bgAnim==='beat'?q.B[I]:s.bgAnim==='sec'?Math.floor(I/FPS):q.E[I])]:'#383838');g.fillRect(0,0,W,H);
   if(s.bg==='image'&&b){const k=Math.max(W/b.width,H/b.height);g.imageSmoothingQuality='high';g.drawImage(b,(W-b.width*k)/2,(H-b.height*k)/2,b.width*k,b.height*k);if(s.bgDim){g.fillStyle='rgba(0,0,0,'+s.bgDim/100+')';g.fillRect(0,0,W,H)}}}
- burst(g,I,bt){const q=this.q,a=q.da[I];if(a<0)return;const p=a/BURST,w=Math.min(1,(1-p)*2.2);g.save();for(let e=0;e<q.em.length;e++){const m=q.em[e];for(let j=0;j<4;j++){const r=clamp(p*1.5-j*.13,0,1);if(!r)continue;g.globalAlpha=w;this.stamp(g,{e,it:m.I[I],fr:m.V[I],i:I,k:j,c:j,o:true,lo:j,w:1,t:false},1+(1-Math.pow(1-r,2.2))*(4.6-j*.75)*(.5+.5*q.ds[I]),bt,I)}}g.restore()} // the drop: big copies fly out from the artwork
+ burst(g,I,bt){const q=this.q,a=q.da[I];if(a<0)return;const p=a/BURST,w=Math.min(1,(1-p)*2.2);g.save();for(let e=0;e<q.em.length;e++){const m=q.em[e];for(let j=0;j<4;j++){const r=clamp(p*1.5-j*.13,0,1);if(!r)continue;g.globalAlpha=w;this.stamp(g,{e,it:m.I[I],fr:m.V[I],i:I,k:j,c:j,dye:true,o:true,lo:j,w:1,t:false},1+(1-Math.pow(1-r,2.2))*(4.6-j*.75)*(.5+.5*q.ds[I]),bt,I)}}g.restore()} // the drop: big copies fly out from the artwork
  flash(g,I){const{W,H,s,q}=this,a=q.da[I];if(a<0||s.bg==='clear')return;g.globalAlpha=Math.pow(1-a/BURST,1.6)*Math.min(1,q.ds[I]*1.1);g.fillStyle=s.colors[0];g.fillRect(0,0,W,H);g.globalAlpha=1}
  layer(n){const o=this[n]||=new OffscreenCanvas(this.W,this.H),g=o.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;return[o,g]}
  draw(g,n){const{W,H,s,q}=this,I=Math.min(n+q.R,q.upto-1),K=Math.floor(I/q.gap),bt=q.B[I];this.back(g,I);this.flash(g,I);const fx=s.kal!=='none',ES=q.em;let G=g,lay;if(fx){[lay,G]=this.layer('fx');G.clearRect(0,0,W,H)}
@@ -611,18 +619,38 @@ const db=m=>new Promise((ok,no)=>{const r=indexedDB.open('hyperreal',1);r.onupgr
 const isA=f=>f.type.startsWith('audio/')||/\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(f.name),isV=f=>f.type.startsWith('video/')||/\.(mp4|webm|mov|m4v)$/i.test(f.name);
 let PJ=null;
 async function pdfPage(pdf,n){const p=await pdf.getPage(n),b=p.getViewport({scale:1}),v=p.getViewport({scale:1400/Math.max(b.width,b.height)}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;return c}
-async function open(f){const n=f.name||'Picture';if(isV(f)){const A=await vidAsset(f,n);return A}
+/* GIF: our own small reader, so it plays in every browser */
+function readGif(u){let p=6;const u16=()=>(p+=2,u[p-2]|u[p-1]<<8),W=u16(),H=u16(),fl=u[p];p+=3;if(!W||!H||W*H>4e7)throw 0;const pal=z=>{const a=u.subarray(p,p+3*z);p+=3*z;return a},G=fl&128?pal(2<<(fl&7)):null,out=[];let gc={d:0,t:-1,ms:100};
+ const skip=()=>{while(p<u.length&&u[p])p+=u[p]+1;p++};
+ while(p<u.length){const b=u[p++];if(b===0x3b)break;if(b===0x21){const k=u[p++];if(k===0xf9){const f=u[p+1],ms=(u[p+2]|u[p+3]<<8)*10;gc={d:f>>2&7,t:f&1?u[p+4]:-1,ms:ms<20?100:ms}}skip();continue}if(b!==0x2c)break;
+  const x=u16(),y=u16(),w=u16(),h=u16(),lf=u[p++],P=lf&128?pal(2<<(lf&7)):G,min=u[p++],q=p;skip();if(P&&w&&h&&min<12)out.push({x,y,w,h,il:lf&64,P,min,q,...gc});gc={d:0,t:-1,ms:100}}
+ if(!out.length)throw 0;return{W,H,F:out}}
+function gifPixels(u,f){const n=f.w*f.h,o=new Uint8Array(n),pre=new Uint16Array(4096),suf=new Uint8Array(4096),st=new Uint8Array(4097),clr=1<<f.min,eoi=clr+1;let p=f.q,left=u[p++],bits=0,nb=0,sz=f.min+1,next=eoi+1,old=-1,first=0,k=0;for(let i=0;i<clr;i++)suf[i]=i;
+ while(k<n){while(nb<sz){if(!left){left=u[p++];if(!left)return o}if(p>=u.length)return o;bits|=u[p++]<<nb;nb+=8;left--}let c=bits&(1<<sz)-1;bits>>>=sz;nb-=sz;if(c===clr){sz=f.min+1;next=eoi+1;old=-1;continue}if(c===eoi)break;
+  if(old<0){if(c>=clr)break;o[k++]=first=c;old=c;continue}const now=c;let m=0;if(c>next)break;if(c===next){st[m++]=first;c=old}while(c>=clr){st[m++]=suf[c];c=pre[c]}st[m++]=first=c;if(next<4096){pre[next]=old;suf[next++]=first;if(next===1<<sz&&sz<12)sz++}old=now;while(m&&k<n)o[k++]=st[--m]}return o}
+async function motion(N,W,H,name,each){ // at most 240 frames, small enough for a phone
+ const st=Math.ceil(N/240),M=Math.ceil(N/st),k=Math.min(1,640/Math.max(W,H),Math.sqrt(36e6/(M*W*H))),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k)),frames=[],at=[];let t=0;
+ for(let i=0;i<N;i++){const[src,ms]=await each(i);t+=ms;if(i%st===0){const c=new OffscreenCanvas(w,h),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,w,h);frames.push(c);at.push(t)}else at[at.length-1]=t;src.close?.();if(i%12===11){wait('Reading the GIF '+Math.round(i/N*100)+'%');await new Promise(r=>setTimeout(r))}}wait('');
+ const A={gif:true,mov:true,ok:true,name,frames,at,thumb:frames[0],cuts:{},masks:new Map(),ver:0,photo:false},F=frameOf(A,M>>1);let z=0;for(const a of F.A)z+=a<128;A.alpha=z>F.A.length*.03;A.auto=guess(F,A.alpha);return A}
+async function openMoving(f,n){const u=new Uint8Array(await f.arrayBuffer()),tx=String.fromCharCode(...u.subarray(0,16));
+ if(tx.startsWith('GIF8')){const{W,H,F}=readGif(u),c=new OffscreenCanvas(W,H),g=c.getContext('2d');let back=null;
+  return motion(F.length,W,H,n,i=>{const f=F[i],l=F[i-1];if(l?.d===2)g.clearRect(l.x,l.y,l.w,l.h);else if(l?.d===3&&back){g.clearRect(0,0,W,H);g.drawImage(back,0,0)}if(f.d===3){back=new OffscreenCanvas(W,H);back.getContext('2d').drawImage(c,0,0)}
+   const px=gifPixels(u,f),im=new ImageData(f.w,f.h),row=[];if(f.il)for(const[a,b]of[[0,8],[4,8],[2,4],[1,2]])for(let y=a;y<f.h;y+=b)row.push(y);for(let y=0,j=0;y<f.h;y++){let d=(f.il?row[y]:y)*f.w*4;for(let x=0;x<f.w;x++,j++,d+=4){const q=px[j];if(q===f.t)continue;im.data[d]=f.P[q*3];im.data[d+1]=f.P[q*3+1];im.data[d+2]=f.P[q*3+2];im.data[d+3]=255}}
+   const t=new OffscreenCanvas(f.w,f.h);t.getContext('2d').putImageData(im,0,0);g.drawImage(t,f.x,f.y);return[c,f.ms]})}
+ if(/WEBP/.test(tx)&&self.ImageDecoder){const d=new ImageDecoder({data:u,type:'image/webp'});try{await d.tracks.ready;const N=d.tracks.selectedTrack.frameCount;if(N<2)return null;const a=(await d.decode({frameIndex:0})).image,W=a.displayWidth,H=a.displayHeight;a.close();return await motion(N,W,H,n,async i=>{const{image}=await d.decode({frameIndex:i});return[image,(image.duration||1e5)/1000]})}finally{d.close()}}
+ return null}
+async function open(f){const n=f.name||'Picture';if(/\.(gif|webp)$/i.test(n)||/^image\/(gif|webp)$/.test(f.type)){const A=await openMoving(f,n);if(A)return A}if(isV(f)){return vidAsset(f,n)}
  if(/\.pdf$/i.test(n)||f.type==='application/pdf'){const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await(PJ||=script(B+'pdf.min.js').then(()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js'}).catch(e=>{PJ=null;throw e}));const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise,c=await pdfPage(pdf,1),A=picAsset(c,c.width,c.height,n);A.pdf=pdf;return A}
  let b=f;if(/\.svg$/i.test(n)||f.type==='image/svg+xml'){const d=new DOMParser().parseFromString(await f.text(),'image/svg+xml'),r=d.documentElement;if(r.localName!=='svg')throw 0;const vb=(r.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);let a=vb[2],c=vb[3];if(!(a>0&&c>0)){a=parseFloat(r.getAttribute('width'))||300;c=parseFloat(r.getAttribute('height'))||a;r.setAttribute('viewBox',`0 0 ${a} ${c}`)}const k=1400/Math.max(a,c);r.setAttribute('width',a*k);r.setAttribute('height',c*k);b=new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'})}
  const u=URL.createObjectURL(b),im=new Image();im.src=u;try{await im.decode()}finally{URL.revokeObjectURL(u)}return picAsset(im,im.naturalWidth,im.naturalHeight,n)}
-async function addArt(f){if(S.items.length>=24)throw new Error('full');const id=uid(),A=await open(f);AS.set(id,A);A.fresh=true;const keep=S.items.filter(t=>!AS.get(t.id)?.sample),it={...structuredClone(ITEM),cols:[...ITEM.cols],...A.auto,id};if(A.vid)it.vl=Math.min(5,Math.max(.5,Math.floor(A.dur*2)/2));
+async function addArt(f){if(S.items.length>=24)throw new Error('full');const id=uid(),A=await open(f);AS.set(id,A);A.fresh=true;const keep=S.items.filter(t=>!AS.get(t.id)?.sample),it={...structuredClone(ITEM),cols:[...ITEM.cols],...A.auto,id,bw:!A.gif};if(A.vid)it.vl=Math.min(5,Math.max(.5,Math.floor(A.dur*2)/2));
  sel=id;tell('');const o=S;set({items:[...keep,it]});if(A.vid){await clip(id);if(S.sound==='beat'&&A.ok){S={...S,sound:id};await pickSound(id)}}pages(A,id);db(s=>s.put(f,'it:'+id)).catch(()=>{})}
 function pages(A,id){$('pdfp').innerHTML='';if(!(A.pdf?.numPages>1))return;$('pdfp').innerHTML='<div class="f"><label for="pg">PDF page</label><select id="pg"></select></div>';for(let i=1;i<=A.pdf.numPages;i++)$('pg').add(new Option(i,i));$('pg').onchange=async()=>{const c=await pdfPage(A.pdf,+$('pg').value),B=picAsset(c,c.width,c.height,A.name);B.pdf=A.pdf;AS.set(id,B);sel=id;set({...B.auto,cut:'none',paper:false,detail:0})}}
 async function take(files){say();for(const f of files){const a=isA(f);try{if(a){stopLive(true);await loadSong(f);remember(f,SRC.song);db(s=>s.put(f,'song')).catch(()=>{});undo.push(S);S={...S,sound:'song'};await pickSound('song')}else await addArt(f)}
- catch(e){wait('');say(e?.message==='full'?'There is room for 24 pictures and clips. Remove one first.':`${f.name||'This file'} could not be read. Use ${a?'an MP3, WAV or M4A song':isV(f)?'an MP4 (H.264) or WebM video':'a PNG, JPEG, SVG, PDF or MP4'}.`)}}}
+ catch(e){wait('');say(e?.message==='full'?'There is room for 24 pictures and clips. Remove one first.':`${f.name||'This file'} could not be read. Use ${a?'an MP3, WAV or M4A song':isV(f)?'an MP4 (H.264) or WebM video':'a PNG, JPEG, GIF, SVG, PDF or MP4'}.`)}}}
 $('file').onchange=e=>{take([...e.target.files]);e.target.value=''};
 for(const[n,v] of[['focus','3px solid #2d297b'],['blur','']])$('file').addEventListener(n,()=>document.querySelectorAll('label[for=file]').forEach(l=>l.style.outline=v));
-async function grabData(d){const fs=[...(d.files||[])];if(fs.length){take(fs);return true}const html=d.getData('text/html'),txt=d.getData('text/plain').trim();if(/^<(\?xml|svg)[\s\S]*<\/svg>\s*$/i.test(txt)){take([new File([txt],'pasted.svg',{type:'image/svg+xml'})]);return true}
+async function grabData(d){const fs=[...(d.files||[])];const html=d.getData('text/html');if(fs.length){const g=fs.length===1&&html&&new DOMParser().parseFromString(html,'text/html').querySelector('img')?.src;if(g&&/\.(gif|webp)([?#]|$)/i.test(g)&&/^https?:/.test(g))try{const q=await fetch(g),b=q.ok&&await q.blob();if(b&&/^image\/(gif|webp)$/.test(b.type)){take([new File([b],decodeURIComponent(g.split(/[?#]/)[0].split('/').pop()).slice(0,60),{type:b.type})]);return true}}catch{}take(fs);return true}const txt=d.getData('text/plain').trim();if(/^<(\?xml|svg)[\s\S]*<\/svg>\s*$/i.test(txt)){take([new File([txt],'pasted.svg',{type:'image/svg+xml'})]);return true}
  const u=(html&&new DOMParser().parseFromString(html,'text/html').querySelector('img')?.src)||d.getData('text/uri-list')||(/^(https?:|data:image)\S+$/.test(txt)?txt:'');if(!u)return false;
  try{let b;if(u.startsWith('data:')){const[,m,c]=u.match(/^data:([^;,]+);base64,(.*)$/);b=new Blob([Uint8Array.from(atob(c),q=>q.charCodeAt(0))],{type:m})}else{const r=await fetch(u);if(!r.ok)throw 0;b=await r.blob()}if(!/^(image|video|audio)\//.test(b.type))throw 0;take([new File([b],decodeURIComponent(u.split(/[?#]/)[0].split('/').pop()||'').slice(0,60)||'picture',{type:b.type})])}
  catch{say('That page does not let other sites read its picture. Right click the picture, choose “Copy image”, and paste it here.')}return true}

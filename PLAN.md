@@ -46,6 +46,11 @@
 - [x] Sections shown in the timeline, a button that goes to the drop
 - [ ] Try it at a real set
 
+# Version 8
+
+- [x] Animated GIFs
+- [x] The threshold is optional
+
 ## Decided on 17 December 2026
 
 - Matyas Snow 0.3 is the main font for words

@@ -7,6 +7,7 @@ Pop art animation studio for logos, photos, short videos and songs. Everything r
 - Takes PNG, JPEG, SVG, PDF, MP4 and MP3 by upload, paste or drag and drop
 - Turns words, lyrics and speeches into artwork, with nine fonts or your own
 - Starts from up to five points, each with its own movement and artwork
+- Plays animated GIFs and animated WebP in their own colours; the black threshold is a switch on every artwork
 - Finds quiet parts, build-ups and drops: the picture calms down, tightens and then bursts, in songs and in live sound
 - Bass, mids and highs of the song each push one part of the animation, and the bass hits make the beat
 - Draws hearts, stars and other shapes as movement, artwork or rings on water

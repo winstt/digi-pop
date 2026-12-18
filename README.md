@@ -9,6 +9,7 @@ Pop art animation studio for logos, photos, short videos and songs. Everything r
 - Starts from up to five points, each with its own movement and artwork
 - Follows the beat, a steady tempo, the voice or the hi-hats, and can wait for one part of the music
 - Splits a song into vocals, drums, bass and melody in the browser, or takes your own separate tracks
+- Follows the music in four ways: one step on every beat, on every kick and snare, with the energy of the song, or loosely
 - Draws hearts, stars and other shapes as movement, artwork or rings on water
 - Shuffles only the parts you tick
 - Listens to a microphone, a mixer or a browser tab, and can show words from live speech

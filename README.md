@@ -8,13 +8,15 @@ Pop art animation studio for logos, photos, short videos and songs. Everything r
 - Turns words, lyrics and speeches into artwork, with nine fonts or your own
 - Starts from up to five points, each with its own movement and artwork
 - Follows the beat, a steady tempo, the voice or the hi-hats, and can wait for one part of the music
-- Takes separate tracks of a song (vocals, drums, bass, melody) for exact timing
+- Splits a song into vocals, drums, bass and melody in the browser, or takes your own separate tracks
+- Draws hearts, stars and other shapes as movement, artwork or rings on water
+- Shuffles only the parts you tick
 - Listens to a microphone, a mixer or a browser tab, and can show words from live speech
 - Has a clean show mode for a projector or LED wall, and a second window for laptops
 - Holds several pictures and clips and switches between them on the beat, by time or by echo, each with its own threshold and colours
 - Loops a clip of up to 30 seconds from a video, thresholded, with its own sound or a song
 - Cuts out a face, a person or object, or a plain background
-- Moves in eight looks: DIGI POP, Solitaire, Circle, Water, Bounce, Tunnel, Wave, Orbit
+- Moves in ten looks: DIGI POP, Solitaire, Circle, Water, Heart, Star, Bounce, Tunnel, Wave, Orbit
 - Alternates patterns, pattern colours, outlines, front colours and background colours
 - Mirrors the picture: kaleidoscope, halves, corners, flower, tiles, endless centre
 - Follows the bass, mids and highs of a chosen part of the song
@@ -35,6 +37,7 @@ For GitHub Pages: Settings > Pages > Deploy from a branch > `main` / root.
 | `logo.png` | The logo in the header |
 | `fonts.js` | Fonts for text artwork |
 | `icon.png`, `manifest.json` | Icon and home screen settings |
+| `stems-worker.js` | Splits songs; downloads its model from Hugging Face on first use |
 | `sample.js` | The sample skull |
 | `mp4-muxer.js` | Writes the MP4 |
 | `face-api.js`, `cutout-models.js` | Cut-outs, loaded only when used |
@@ -48,6 +51,7 @@ Matyas Snow is the author's own typeface. It is not open source: all rights rese
 - [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) 5.2.2, MIT
 - [@vladmandic/face-api](https://github.com/vladmandic/face-api) 1.7.15, MIT
 - [U²-Net](https://github.com/xuebinqin/U-2-Net) small model, Apache-2.0
+- [demucs-web](https://github.com/timcsy/demucs-web) 1.0.2 and HTDemucs by Meta, MIT, and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) 1.22.0, MIT, loaded from jsDelivr
 - [PDF.js](https://github.com/mozilla/pdf.js) 3.11.174, Apache-2.0, loaded from cdnjs
 - Arimo, Jost, Anton, Italianno and Caveat fonts, SIL Open Font License 1.1, and Special Elite, Apache-2.0, see `licenses/`
 - Doto and Michroma fonts, SIL Open Font License 1.1, see `licenses/`

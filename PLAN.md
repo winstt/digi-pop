@@ -24,15 +24,24 @@
 - [x] Phone layout, show mode, second window
 - [x] Preset versions v2, v3 and a list of the last songs
 
+# Version 4
+
+- [x] Preview in the middle of the upper half, coloured menu in working order
+- [x] Clean preview while typing words
+- [x] Own Shuffle section, calmer by default, no mirror unless ticked
+- [x] Songs split into tracks in the browser, the voice is no longer guessed
+- [x] Shapes as movement, artwork and water rings
+- [x] Everything can be removed
+- [x] Steps for Serato DJ
+
 ## Decided on 17 December 2026
 
 - Matyas Snow 0.3 is the main font for words
-- Automatic separate tracks come first, the chat and lyrics after them
+- Separate tracks first (done, without a server), the chat and lyrics after them
 - The show is tuned for the iPhone first
 
 ## Next, these need a server
 
-- [ ] AI that splits a song into separate tracks
 - [ ] AI that writes the lyrics of a song with their times
 - [ ] A chat that knows the app and turns a description into settings
 - [ ] DIGI POP Pro: accounts, presets online, several screens, MIDI, phone as a remote

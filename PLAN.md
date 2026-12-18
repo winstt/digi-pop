@@ -34,15 +34,11 @@
 - [x] Everything can be removed
 - [x] Steps for Serato DJ
 
-# Version 5
+# Version 6
 
-- [x] Movement, echoes and outlines are locked to the beat, not to a free clock
-- [x] Four ways to follow the music, with strength and snap
-- [x] Better tempo and kick detection, half, double and shifted beat
-- [x] The chosen part starts and ends on a beat
-- [x] The picture allows for the delay of the speakers
+- [x] Music works as in the first version again: three bands and the bass hits
+- [x] Tempo, follow modes, the song splitter and separate tracks removed, they made it too complicated
 - [x] Ready-made shapes are folded away
-- [ ] Try it with real songs, real singing and Serato
 
 ## Decided on 17 December 2026
 

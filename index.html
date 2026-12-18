@@ -4,7 +4,7 @@
 <meta name="claude:search" content="DIGI POP, a pop art animation studio for logos, photos, short videos and words. Pictures and text are thresholded to solid shapes and stamped into trails of coloured echoes from up to five starting points, or sent out as rings like water. Splits a song into vocals, drums and bass in the browser and follows each one, or follows live sound. Has a clean show mode for a projector or LED wall, and exports MP4 and PNG. White page with navy, hot pink, green and khaki. Also: music visualizer, VJ tool, lyrics visuals.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=6"></head><body><div id="app">
+<link rel="stylesheet" href="style.css?v=7"></head><body><div id="app">
 <section id="stage" aria-label="Preview">
  <header><h1><img src="logo.png" width="960" height="142" alt="DIGI POP"></h1><label class="file big" for="file">Add</label><button id="shuffle">Shuffle</button><button id="undo" disabled>Undo</button><button data-show>Show</button></header>
  <div id="view"><canvas id="cv" width="1080" height="1080" role="img" aria-label="Animated preview. Drag to move the artwork, double click to centre it."></canvas><div id="dots" aria-hidden="true"></div><div id="black" hidden></div><div id="busy" role="status" hidden></div></div>
@@ -48,20 +48,14 @@
  <section id="s-line"><h2 class="lab">Outline</h2><div id="g-ol1"></div><h3>Outline colours</h3><div class="cols" id="lins"></div><div id="g-ol2"></div><h3>Pattern in the outline</h3><div class="txs" id="ltx"></div><button id="ltno" class="wide gap">No pattern in the outline</button></section>
  <section id="s-kal"><h2 class="lab">Mirror</h2><div id="g-kal"></div></section>
  <section id="s-bg"><h2 class="lab">Background</h2><div id="g-bg"></div><div id="bgcw"><h3>Background colours</h3><div class="cols" id="bgl"></div><div id="g-bga"></div></div><button id="bgup" class="wide" style="margin-top:14px">Upload a background image</button><p id="bgmsg" class="msg" hidden></p><div id="g-bg2"></div></section>
- <section id="s-song"><h2 class="lab">Song and sync</h2><label class="file big wide" for="file">Add a song</label>
-  <h3>How the picture follows the music</h3><div id="sms"></div><div id="g-sm" hidden></div><div id="g-feel"></div>
-  <h3>Beat <i id="lamp" aria-hidden="true"></i></h3><p style="margin:0">The dot flashes on every beat. If it is off, tap along, or use the buttons.</p>
-  <div class="row gap"><button id="bpmtap">Tap the tempo</button><button id="bpmauto">Automatic</button></div><div class="row gap"><button id="bpmh">Half as fast</button><button id="bpmd">Twice as fast</button><button id="bpms">Shift by half a beat</button></div><div id="g-beat"></div><p id="novoice" class="info" style="margin:8px 0 0" hidden>You chose the voice. Split the song into tracks first, until then the voice stays silent.</p>
+ <section id="s-song"><h2 class="lab">Song</h2><label class="file big wide" for="file">Add a song</label>
   <div id="songpart"><div id="g-src"></div><p id="sn"></p>
   <h3>Part of the song</h3><p style="margin:0">Drag the two handles under the preview, or type the exact times.</p>
   <div class="f2"><label>Starts<input class="in" id="from" inputmode="decimal" autocomplete="off"></label><label>Ends<input class="in" id="to" inputmode="decimal" autocomplete="off"></label></div>
-  <div class="row gap" id="lens"></div><div id="g-snp"></div><button id="loud" class="wide gap">Find the loudest part</button>
-  </div>
-  <div class="box"><h3>Live sound</h3><div class="row"><button id="gomic">Microphone or mixer</button><button id="gotab">Sound of a browser tab</button></div><div class="f"><label for="livein">Input</label><select id="livein"><option value="">Default input</option></select></div><details><summary>From Serato DJ</summary><ol><li>In Serato on a Mac, open Setup, then Audio.</li><li>Switch on “Make Audio Output Available to Other Applications” and install Serato Virtual Audio when it asks.</li><li>Come back here, press “Microphone or mixer” and allow the microphone.</li><li>Choose Serato Virtual Audio as the input.</li></ol><p>With a mixer, its record output into a sound card works too.</p></details><p id="livemsg" class="msg" hidden></p><div id="livenow" hidden><p class="info">Listening. The picture follows what is playing right now.</p><button id="golive0" class="wide gap">Back to the song</button></div></div>
+  <div class="row gap" id="lens"></div><button id="loud" class="wide gap">Find the loudest part</button></div>
+  <h3>Frequencies</h3><p style="margin:0">Each band of the song pushes one part of the animation.</p><div id="g-snd"></div>
+  <details id="livebox"><summary>Live sound, for shows</summary><div class="row"><button id="gomic">Microphone or mixer</button><button id="gotab">Sound of a browser tab</button></div><div class="f"><label for="livein">Input</label><select id="livein"><option value="">Default input</option></select></div><details><summary>From Serato DJ</summary><ol><li>In Serato on a Mac, open Setup, then Audio.</li><li>Switch on “Make Audio Output Available to Other Applications” and install Serato Virtual Audio when it asks.</li><li>Come back here, press “Microphone or mixer” and allow the microphone.</li><li>Choose Serato Virtual Audio as the input.</li></ol><p>With a mixer, its record output into a sound card works too.</p></details><p id="livemsg" class="msg" hidden></p><div id="livenow" hidden><p class="info">Listening. The picture follows what is playing right now.</p><button id="golive0" class="wide gap">Back to the song</button></div></details>
   <div id="histbox" class="box"><h3>Last songs</h3><ul id="hist"></ul></div>
-  <h3>Separate tracks</h3><p style="margin:0">Splits the song into vocals, drums, bass and melody, so the picture knows exactly when someone sings. It runs on your computer, for free. The first time it downloads the splitter.</p><button id="split" class="big wide gap">Split the song into tracks</button><p id="stmsg" class="msg" role="status" hidden></p><ul id="stl"></ul><button id="stemup" class="wide gap">Or add my own separate tracks</button>
-  <details><summary>Fine tuning</summary><h3>Frequencies</h3><p style="margin:0">Each band of the song can push one more part of the animation.</p><div id="g-snd"></div>
-  <h3>Switch on only when</h3><p style="margin:0">Each effect can wait for one part of the music.</p><div id="g-when"></div></details>
 </section>
  <section id="s-out"><h2 class="lab">Export</h2><div id="g-out"></div>
   <div class="row" style="margin-top:18px"><button class="big" id="render">Render MP4</button><button id="png">Save PNG still</button></div>
@@ -73,7 +67,7 @@
   <h3>From a phone</h3><p style="margin:0">Connect the phone to the screen with a USB-C to HDMI adapter, turn it sideways, choose the format “Fit this screen” in Export and start the show.</p><p>On an iPhone, open DIGI POP in Safari, tap Share, then Add to Home Screen, and start it from there. The browser bars are then gone from the picture. Turn off Auto-Lock and use an adapter that also charges.</p></section>
  <section id="s-shuf"><h2 class="lab">Shuffle</h2><button id="shgo" class="big wide">Shuffle now</button><p>Only the ticked parts change. Everything else stays as you set it.</p><div id="g-shuf"></div></section>
 </div></div>
-<input class="vh" id="filefont" type="file" accept=".ttf,.otf,.woff,.woff2" tabindex="-1" aria-label="Font file"><input class="vh" id="filestem" type="file" multiple accept="audio/*" tabindex="-1" aria-label="Separate tracks">
+<input class="vh" id="filefont" type="file" accept=".ttf,.otf,.woff,.woff2" tabindex="-1" aria-label="Font file">
 <div id="shb" role="toolbar" aria-label="Show controls"><button id="shx">End</button><button id="shp" aria-label="Previous preset">Back</button><button id="shq" aria-label="Next preset">Next</button><button id="shf">Shuffle</button><button id="shk">Black</button><span id="shn"></span></div>
 <div id="drop" hidden>Drop images, videos or a song</div>
-<script src="mp4-muxer.js?v=6"></script><script src="fonts.js?v=6"></script><script src="sample.js?v=6"></script><script src="app.js?v=6"></script></body></html>
+<script src="mp4-muxer.js?v=7"></script><script src="fonts.js?v=7"></script><script src="sample.js?v=7"></script><script src="app.js?v=7"></script></body></html>

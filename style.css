@@ -98,8 +98,7 @@ textarea.in{font-family:var(--body);font-size:16px;padding:10px;line-height:1.35
 body.show{background:#000;overflow:hidden}body.show #app{display:block}body.show :is(#stage>header,#bar,#panel,#tabs){display:none!important}
 body.show #stage{display:block;position:fixed;inset:0;height:auto;background:#000;z-index:20}body.show #view{position:absolute;inset:0;padding:0;height:auto;background:#000}body.show #cv{border:0;cursor:none}
 body.show #shb{position:fixed;z-index:30;left:0;right:0;bottom:0;padding:10px max(12px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--navy);color:#fff;opacity:0;pointer-events:none;transition:opacity .2s}body.show #shb.on,body.show #shb:focus-within{opacity:1;pointer-events:auto}#shb button{border-color:#fff;background:var(--navy);color:#fff}
-#sms{display:grid;grid-template-columns:1fr 1fr;gap:8px;break-inside:avoid}#sms button{flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:5px;padding:10px 12px;white-space:normal;height:auto}#sms b{font-size:13px;font-weight:400;-webkit-text-stroke:.04em currentColor}#sms span{text-transform:none;font-size:11.5px;line-height:1.35}#sms button[aria-pressed=true]{background:var(--navy);color:#fff}
-#lamp{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--pink);vertical-align:-2px;margin-left:8px;transform:scale(.45)}#shbox .txs{padding-bottom:12px}#s-song details h3:first-of-type{margin-top:4px}
+#shbox .txs{padding-bottom:12px}#livebox{padding-bottom:12px}#livebox details{margin-bottom:0}
 /* the menu takes two rows where one would squeeze the names */
 @media(min-width:861px) and (max-width:1279px) and (min-height:521px){#tabs{flex-wrap:wrap}#tabs>:is(.g-a,.g-b){flex:1 1 48%}#tabs>:is(.g-c,.g-d,.g-e){border-top:2px solid var(--navy)}#tabs .g-c{border-left:0}#tabs button{min-height:40px}}
 /* phones */

@@ -7,9 +7,7 @@ Pop art animation studio for logos, photos, short videos and songs. Everything r
 - Takes PNG, JPEG, SVG, PDF, MP4 and MP3 by upload, paste or drag and drop
 - Turns words, lyrics and speeches into artwork, with nine fonts or your own
 - Starts from up to five points, each with its own movement and artwork
-- Follows the beat, a steady tempo, the voice or the hi-hats, and can wait for one part of the music
-- Splits a song into vocals, drums, bass and melody in the browser, or takes your own separate tracks
-- Follows the music in four ways: one step on every beat, on every kick and snare, with the energy of the song, or loosely
+- Bass, mids and highs of the song each push one part of the animation, and the bass hits make the beat
 - Draws hearts, stars and other shapes as movement, artwork or rings on water
 - Shuffles only the parts you tick
 - Listens to a microphone, a mixer or a browser tab, and can show words from live speech
@@ -38,7 +36,6 @@ For GitHub Pages: Settings > Pages > Deploy from a branch > `main` / root.
 | `logo.png` | The logo in the header |
 | `fonts.js` | Fonts for text artwork |
 | `icon.png`, `manifest.json` | Icon and home screen settings |
-| `stems-worker.js` | Splits songs; downloads its model from Hugging Face on first use |
 | `sample.js` | The sample skull |
 | `mp4-muxer.js` | Writes the MP4 |
 | `face-api.js`, `cutout-models.js` | Cut-outs, loaded only when used |
@@ -52,7 +49,6 @@ Matyas Snow is the author's own typeface. It is not open source: all rights rese
 - [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) 5.2.2, MIT
 - [@vladmandic/face-api](https://github.com/vladmandic/face-api) 1.7.15, MIT
 - [U²-Net](https://github.com/xuebinqin/U-2-Net) small model, Apache-2.0
-- [demucs-web](https://github.com/timcsy/demucs-web) 1.0.2 and HTDemucs by Meta, MIT, and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) 1.22.0, MIT, loaded from jsDelivr
 - [PDF.js](https://github.com/mozilla/pdf.js) 3.11.174, Apache-2.0, loaded from cdnjs
 - Arimo, Jost, Anton, Italianno and Caveat fonts, SIL Open Font License 1.1, and Special Elite, Apache-2.0, see `licenses/`
 - Doto and Michroma fonts, SIL Open Font License 1.1, see `licenses/`

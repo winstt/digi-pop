@@ -8,7 +8,7 @@ Pop art animation studio for logos, photos, short videos and songs. Everything r
 - Turns words, lyrics and speeches into artwork, with nine fonts or your own
 - Starts from up to five points, each with its own movement and artwork
 - Any picture or GIF can also become the background
-- Follows Spotify or Apple Music while they play, by listening to the browser tab or the microphone
+- Plays along with Spotify or Apple Music: tap the beat, play the quiet parts, build-ups and drops with buttons, and turn the take into a silent video. On a computer it can also listen to a browser tab
 - Plays animated GIFs and animated WebP in their own colours; the black threshold is a switch on every artwork
 - Finds quiet parts, build-ups and drops: the picture calms down, tightens and then bursts, in songs and in live sound
 - Bass, mids and highs of the song each push one part of the animation, and the bass hits make the beat

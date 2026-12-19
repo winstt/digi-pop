@@ -60,6 +60,11 @@
 - [x] Spotify and Apple Music by listening; their rules do not allow loading the track itself
 - [x] Ready-made shapes removed
 
+# Version 10
+
+- [x] Tap along with a song from a streaming app, without the microphone
+- [x] A tapped take becomes a video
+
 ## Decided on 17 December 2026
 
 - Matyas Snow 0.3 is the main font for words

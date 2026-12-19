@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>DIGI POP</title>
-<meta name="claude:search" content="DIGI POP, a pop art animation studio for logos, photos, short videos and words. Pictures and text are thresholded to solid shapes and stamped into trails of coloured echoes from up to five starting points, or sent out as rings like water. Splits a song into vocals, drums and bass in the browser and follows each one, or follows live sound. Has a clean show mode for a projector or LED wall, and exports MP4 and PNG. White page with navy, hot pink, green and khaki. Also: music visualizer, VJ tool, lyrics visuals.">
+<meta name="claude:search" content="DIGI POP, a pop art animation studio for logos, photos, short videos and words. Pictures and text are thresholded to solid shapes and stamped into trails of coloured echoes from up to five starting points, or sent out as rings like water. Follows bass, mids and highs of a song or live sound, and reacts to quiet parts, build-ups and drops. Animated GIFs. Has a clean show mode for a projector or LED wall, and exports MP4 and PNG. White page with navy, hot pink, green and khaki. Also: music visualizer, VJ tool, lyrics visuals.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=10"></head><body><div id="app">
+<link rel="stylesheet" href="style.css?v=11"></head><body><div id="app">
 <section id="stage" aria-label="Preview">
  <header><h1><img src="logo.png" width="960" height="142" alt="DIGI POP"></h1><label class="file big" for="file">Add</label><button id="shuffle">Shuffle</button><button id="undo" disabled>Undo</button><button data-show>Show</button></header>
  <div id="view"><canvas id="cv" width="1080" height="1080" role="img" aria-label="Animated preview. Drag to move the artwork, double click to centre it."></canvas><div id="dots" aria-hidden="true"></div><div id="black" hidden></div><div id="busy" role="status" hidden></div></div>
@@ -14,15 +14,15 @@
   <div class="ends"><div>Starts<b id="t-a"></b></div><div>Now<b id="t-n"></b></div><div>Ends<b id="t-b"></b></div><div>Part / song<b id="t-l"></b></div></div></div>
 </section>
 <input class="vh" id="file" type="file" multiple accept=".png,.jpg,.jpeg,.svg,.pdf,.webp,.gif,.mp4,.webm,.mov,.mp3,.wav,.m4a,image/*,video/*,audio/*,application/pdf">
-<input class="vh" id="prfile" type="file" accept=".json,application/json"><input class="vh" id="filebg" type="file" accept="image/*" tabindex="-1" aria-label="Background image"><input class="vh" id="filetx" type="file" accept="image/*" tabindex="-1" aria-label="Texture image"><input class="vh" id="filepl" type="file" accept="image/*" tabindex="-1" aria-label="Photo for the palette">
-<nav id="tabs" role="tablist" aria-label="Settings"></nav>
+<input class="vh" id="filesong" type="file" multiple accept=".mp3,.m4a,.wav,.aac,.flac,audio/*" tabindex="-1" aria-label="Songs"><input class="vh" id="prfile" type="file" accept=".json,application/json"><input class="vh" id="filebg" type="file" accept="image/*" tabindex="-1" aria-label="Background image"><input class="vh" id="filetx" type="file" accept="image/*" tabindex="-1" aria-label="Texture image"><input class="vh" id="filepl" type="file" accept="image/*" tabindex="-1" aria-label="Photo for the palette">
+<nav id="tabs" role="tablist" aria-label="Settings"></nav><button id="tabL" class="more" aria-label="Earlier sections" tabindex="-1" hidden>‹</button><button id="tabR" class="more" aria-label="More sections" tabindex="-1" hidden>›</button>
 <div id="panel">
  <section id="s-art"><h2 class="lab">Artwork</h2>
-  <label class="file big wide" for="file">Add image, GIF, video</label><button id="addtxt" class="wide gap">Add words</button><details id="shbox"><summary>Ready-made shapes</summary><div class="txs" id="shl"></div></details>
+  <label class="file big wide" for="file">Add image, GIF, video</label><button id="addtxt" class="wide gap">Add words</button>
   <div id="paste" contenteditable="true" role="textbox" aria-label="Paste an image here" data-ph="Or paste an image here"></div>
   <p>PNG, JPEG, GIF, SVG, PDF, MP4. Drop files or pictures from another page anywhere, or press Ctrl+V. Files stay in this browser.</p>
   <p id="msg" class="msg" role="status" hidden></p>
-  <p id="noart" class="info" hidden>Nothing here yet. Add an image, words or a shape.</p><div id="strip"></div><button id="itall0" class="wide">Remove everything</button>
+  <p id="noart" class="info" hidden>Nothing here yet. Add an image or words.</p><div id="strip"></div><button id="itall0" class="wide">Remove everything</button>
   <div id="swapbox"><h3>Switching between them</h3><div id="g-swap"></div></div>
   <div class="box" id="itembox"><h3 id="itname"></h3><div class="row"><button id="itl" aria-label="Move earlier">Earlier</button><button id="itr" aria-label="Move later">Later</button><button id="itx">Remove</button></div>
    <div id="txtbox"><h3>Words</h3><textarea class="in" id="txt" rows="5" aria-label="Words" spellcheck="false"></textarea><p>One line per phrase. Lyrics with times, such as [00:12.50], follow the song by themselves.</p><div id="g-txt"></div>
@@ -34,6 +34,7 @@
    <h3>Look</h3><div id="g-bw"></div><div class="two gap"><figure><canvas id="pa" width="320" height="240"></canvas><figcaption>Original</figcaption></figure><figure><canvas id="pb" width="320" height="240"></canvas><figcaption>Result</figcaption></figure></div>
    <div id="thrbox"><div id="g-mask"></div><button id="autothr" class="wide gap">Find the best threshold</button></div><div id="orgbox"><div id="g-dye"></div><p>Keeps its own colours. Patterns and the front colour need the threshold.</p></div><div id="movbox"><div id="g-mov"></div></div><div id="gifbox"><div id="g-gif"></div></div></div>
    <h3>Colours of this one</h3><div id="g-icol"></div><div id="icols"><div class="cols gap" id="itc"></div><div class="c1"><label>Front shape<input type="color" id="iink"></label></div></div>
+   <button id="tobg" class="wide gap">Use as the background</button><p id="tobgm" role="status" hidden>It is in the background now. You can remove it from here and it stays there. Dim it in Background.</p>
    <button id="itall" class="wide gap">Use these settings for all</button></div></section>
  <section id="s-move"><h2 class="lab">Movement</h2><div class="row" id="pres"></div>
   <div class="box" id="mybox"><h3>My presets</h3><form id="prf"><label class="vh" for="prn">Preset name</label><input class="in" id="prn" maxlength="40" placeholder="Name this look" autocomplete="off"><button id="prs">Save</button></form>
@@ -48,7 +49,9 @@
  <section id="s-line"><h2 class="lab">Outline</h2><div id="g-ol1"></div><h3>Outline colours</h3><div class="cols" id="lins"></div><div id="g-ol2"></div><h3>Pattern in the outline</h3><div class="txs" id="ltx"></div><button id="ltno" class="wide gap">No pattern in the outline</button></section>
  <section id="s-kal"><h2 class="lab">Mirror</h2><div id="g-kal"></div></section>
  <section id="s-bg"><h2 class="lab">Background</h2><div id="g-bg"></div><div id="bgcw"><h3>Background colours</h3><div class="cols" id="bgl"></div><div id="g-bga"></div></div><button id="bgup" class="wide" style="margin-top:14px">Upload a background image</button><p id="bgmsg" class="msg" hidden></p><div id="g-bg2"></div></section>
- <section id="s-song"><h2 class="lab">Song</h2><label class="file big wide" for="file">Add a song</label>
+ <section id="s-song"><h2 class="lab">Song</h2><label class="file big wide" for="filesong">Add songs</label><p>Choose several at once. They stay in this browser under My songs.</p>
+  <div id="histbox" class="box"><h3>My songs</h3><ul id="hist"></ul></div>
+  <div id="streambox" class="box"><h3>Spotify, Apple Music</h3><p id="streamhow" style="margin:0 0 10px"></p><div class="row"><a class="file" href="https://open.spotify.com" target="_blank" rel="noopener">Open Spotify</a><a class="file" href="https://music.apple.com" target="_blank" rel="noopener">Open Apple Music</a></div><a id="streamlink" class="file wide gap" target="_blank" rel="noopener" hidden>Open your link</a><button id="golisten" class="big wide gap">Listen</button><button id="golisten0" class="wide gap" hidden>Stop listening</button><p id="streammsg" class="msg" hidden></p></div>
   <div id="songpart"><div id="g-src"></div><p id="sn"></p>
   <h3>Part of the song</h3><p style="margin:0">Drag the two handles under the preview, or type the exact times.</p>
   <div class="f2"><label>Starts<input class="in" id="from" inputmode="decimal" autocomplete="off"></label><label>Ends<input class="in" id="to" inputmode="decimal" autocomplete="off"></label></div>
@@ -56,7 +59,6 @@
   <h3>Quiet parts, build-ups and drops</h3><p id="dynmsg" style="margin:0"></p><div id="g-dyn"></div><p class="key"><i style="background:#8fdcff"></i>Quiet<i style="background:#ffd400"></i>Build-up<i style="background:#ff9a3d"></i>Drop</p><button id="godrop" class="wide gap" hidden>Go to the drop</button>
   <h3>Frequencies</h3><p style="margin:0">Each band of the song pushes one part of the animation.</p><div id="g-snd"></div>
   <details id="livebox"><summary>Live sound, for shows</summary><div class="row"><button id="gomic">Microphone or mixer</button><button id="gotab">Sound of a browser tab</button></div><div class="f"><label for="livein">Input</label><select id="livein"><option value="">Default input</option></select></div><details><summary>From Serato DJ</summary><ol><li>In Serato on a Mac, open Setup, then Audio.</li><li>Switch on “Make Audio Output Available to Other Applications” and install Serato Virtual Audio when it asks.</li><li>Come back here, press “Microphone or mixer” and allow the microphone.</li><li>Choose Serato Virtual Audio as the input.</li></ol><p>With a mixer, its record output into a sound card works too.</p></details><p id="livemsg" class="msg" hidden></p><div id="livenow" hidden><p class="info">Listening. The picture follows what is playing right now.</p><button id="golive0" class="wide gap">Back to the song</button></div></details>
-  <div id="histbox" class="box"><h3>Last songs</h3><ul id="hist"></ul></div>
 </section>
  <section id="s-out"><h2 class="lab">Export</h2><div id="g-out"></div>
   <div class="row" style="margin-top:18px"><button class="big" id="render">Render MP4</button><button id="png">Save PNG still</button></div>
@@ -71,4 +73,4 @@
 <input class="vh" id="filefont" type="file" accept=".ttf,.otf,.woff,.woff2" tabindex="-1" aria-label="Font file">
 <div id="shb" role="toolbar" aria-label="Show controls"><button id="shx">End</button><button id="shp" aria-label="Previous preset">Back</button><button id="shq" aria-label="Next preset">Next</button><button id="shf">Shuffle</button><button id="shk">Black</button><span id="shn"></span></div>
 <div id="drop" hidden>Drop images, videos or a song</div>
-<script src="mp4-muxer.js?v=10"></script><script src="fonts.js?v=10"></script><script src="sample.js?v=10"></script><script src="app.js?v=10"></script></body></html>
+<script src="mp4-muxer.js?v=11"></script><script src="fonts.js?v=11"></script><script src="sample.js?v=11"></script><script src="app.js?v=11"></script></body></html>

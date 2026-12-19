@@ -51,6 +51,15 @@
 - [x] Animated GIFs
 - [x] The threshold is optional
 
+# Version 9
+
+- [x] Shapes stay sharp when the drop enlarges them
+- [x] An artwork or a GIF can become the background
+- [x] Phone: small timeline under the picture, smaller menu, arrows that show more sections
+- [x] Many songs added at once, kept in My songs
+- [x] Spotify and Apple Music by listening; their rules do not allow loading the track itself
+- [x] Ready-made shapes removed
+
 ## Decided on 17 December 2026
 
 - Matyas Snow 0.3 is the main font for words

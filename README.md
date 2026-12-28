@@ -57,4 +57,4 @@ Matyas Snow is the author's own typeface. It is not open source: all rights rese
 - Doto and Michroma fonts, SIL Open Font License 1.1, see `licenses/`
 
 ## Version 11
-- Outline edges: spikes, zigzag, saw teeth, waves, bubbles, castle teeth, drips, fuzz, or a different one on each echo. They can stay still, grow with the bass, change on every beat or run around the shape. With several outlines, the first stays smooth and the rest follow the edge.
+- Outline edges, small and thin: spikes, even spikes, needles, zigzag, saw teeth, squares, waves, fuzz, or a different one on each echo. They can stay still, grow with the bass, change on every beat or run around the shape. With several outlines, the first stays smooth and the rest follow the edge.

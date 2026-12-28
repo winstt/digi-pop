@@ -4,7 +4,7 @@
 <meta name="claude:search" content="DIGI POP, a pop art animation studio for logos, photos, short videos and words. Pictures and text are thresholded to solid shapes and stamped into trails of coloured echoes from up to five starting points, or sent out as rings like water. Follows bass, mids and highs of a song or live sound, and reacts to quiet parts, build-ups and drops. Animated GIFs. Has a clean show mode for a projector or LED wall, and exports MP4 and PNG. White page with navy, hot pink, green and khaki. Also: music visualizer, VJ tool, lyrics visuals.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=14"></head><body><div id="app">
+<link rel="stylesheet" href="style.css?v=15"></head><body><div id="app">
 <section id="stage" aria-label="Preview">
  <header><h1><img src="logo.png" width="960" height="142" alt="DIGI POP"></h1><label class="file big" for="file">Add</label><button id="shuffle">Shuffle</button><button id="undo" disabled>Undo</button><button data-show>Show</button></header>
  <div id="view"><canvas id="cv" width="1080" height="1080" role="img" aria-label="Animated preview. Drag to move the artwork, double click to centre it."></canvas><div id="dots" aria-hidden="true"></div><div id="black" hidden></div><div id="busy" role="status" hidden></div></div>
@@ -46,7 +46,7 @@
   <div id="g-col"></div><div class="c1"><label>Front shape<input type="color" id="ink"></label><label>Light parts<input type="color" id="paperC"></label></div><div id="g-front"></div></section>
  <section id="s-tex"><h2 class="lab">Patterns</h2><p style="margin:0 0 10px">Pick one or more. With several, they take turns.</p><div class="txs" id="txs"></div><div class="row gap"><button id="txno">No pattern</button><button id="txup">Upload my own</button></div><p id="txmsg" class="msg" hidden></p>
   <div id="g-tex"></div><h3>Pattern colours</h3><div class="cols" id="txc"></div><div id="g-tex2"></div></section>
- <section id="s-line"><h2 class="lab">Outline</h2><div id="g-ol1"></div><h3>Edge of the outline</h3><div id="g-ol3"></div><h3>Outline colours</h3><div class="cols" id="lins"></div><div id="g-ol2"></div><h3>Pattern in the outline</h3><div class="txs" id="ltx"></div><button id="ltno" class="wide gap">No pattern in the outline</button></section>
+ <section id="s-line"><h2 class="lab">Outline</h2><div id="g-ol1"></div><h3>Edge of the outline</h3><div id="g-ol3"></div><button id="lsnew" class="wide gap">Other spikes</button><h3>Outline colours</h3><div class="cols" id="lins"></div><div id="g-ol2"></div><h3>Pattern in the outline</h3><div class="txs" id="ltx"></div><button id="ltno" class="wide gap">No pattern in the outline</button></section>
  <section id="s-kal"><h2 class="lab">Mirror</h2><div id="g-kal"></div></section>
  <section id="s-bg"><h2 class="lab">Background</h2><div id="g-bg"></div><div id="bgcw"><h3>Background colours</h3><div class="cols" id="bgl"></div><div id="g-bga"></div></div><button id="bgup" class="wide" style="margin-top:14px">Upload a background image</button><p id="bgmsg" class="msg" hidden></p><div id="g-bg2"></div></section>
  <section id="s-song"><h2 class="lab">Song</h2><label class="file big wide" for="filesong">Add songs</label><p>Choose several at once. They stay in this browser under My songs.</p>
@@ -76,4 +76,4 @@
 <input class="vh" id="filefont" type="file" accept=".ttf,.otf,.woff,.woff2" tabindex="-1" aria-label="Font file">
 <div id="shb" role="toolbar" aria-label="Show controls"><button id="shx">End</button><button id="shp" aria-label="Previous preset">Back</button><button id="shq" aria-label="Next preset">Next</button><button id="shf">Shuffle</button><button id="shk">Black</button><span id="shn"></span><span id="shtap" hidden><button data-tap="quiet">Quiet</button><button data-tap="build">Build-up</button><button data-tap="drop">Drop</button><button data-tap="groove">Normal</button></span></div>
 <div id="drop" hidden>Drop images, videos or a song</div>
-<script src="mp4-muxer.js?v=14"></script><script src="fonts.js?v=14"></script><script src="sample.js?v=14"></script><script src="app.js?v=14"></script></body></html>
+<script src="mp4-muxer.js?v=15"></script><script src="fonts.js?v=15"></script><script src="sample.js?v=15"></script><script src="app.js?v=15"></script></body></html>

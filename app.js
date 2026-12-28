@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),clamp=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2
 const PT0=[[.5,.5],[.22,.25],[.78,.25],[.22,.76],[.78,.76]],newPts=()=>PT0.map(([x,y])=>({x,y,path:'same',item:'mix'}));
 const DEF={items:[],dyn:75,npts:1,pts:newPts(),auto:'off',ring:'logo',shMove:true,shTrail:true,shPts:false,shCol:true,shTex:true,shLine:true,shKal:false,shBg:false,shWild:35,swap:'beat',swapN:4,swapRand:false,
  colors:['#2db6ee','#38ff92','#a5226e','#ee663b'],ink:'#000000',paperC:'#ffffff',between:true,cpulse:false,fmode:'still',
- omode:'random',every:6,ochance:35,lines:['#ffffff','#38ff92','#ee663b'],lpick:'random',lanim:'beat',lw:10,lnum:1,lvar:false,ltexs:[],seed:3,lstyle:'smooth',lsmove:'bass',lsz:35,lcnt:30,
+ omode:'random',every:6,ochance:35,lines:['#ffffff','#38ff92','#ee663b'],lpick:'random',lanim:'beat',lw:10,lnum:1,lvar:false,ltexs:[],seed:3,lstyle:'smooth',lsmove:'bass',lsz:35,lcnt:45,lsvar:40,lseed:0,
  texs:[],texMode:'random',texOn:'echoes',texPart:100,texSize:40,texTint:false,texCs:['#000000'],texPick:'random',
  kal:'none',kseg:6,kang:0,kspin:0,kzoom:100,
  bg:'white',bgcs:['#ff3098','#ffd400','#00ce65'],bgAnim:'beat',bgDim:0,
@@ -56,7 +56,7 @@ const UI={
  'g-tex2':[['texPick','Pattern colour order','s',[['random','Random'],['cycle','One after another'],['beat','All change on every beat']]],['texTint','Mix my own pattern with the colours','t']],
  'g-ol1':[['omode','Which shapes','s',[['random','Random echoes'],['every','Every few echoes'],['all','All echoes'],['front','Only the front shape'],['none','None']]],['ochance','How many get one','r',0,100,1,pc],['every','Outline every','r',1,16,1,v=>v+(v>1?' echoes':' echo')],['lnum','Outlines around each shape','r',1,8,1,v=>v]],
  'g-ol2':[['lanim','Outline colours change','s',[['still','Never'],['beat','On every beat'],['run','All the time']]],['lpick','Colour order','s',[['random','Random'],['cycle','One after another']]],['lw','Thickness','r',0,40,1,v=>v],['lvar','Random thickness','t'],['seed','Random variation','r',1,99,1,v=>v]],
- 'g-ol3':[['lstyle','Edge','s',[['smooth','Smooth'],['spikes','Spikes'],['zigzag','Zigzag'],['saw','Saw teeth'],['waves','Waves'],['bubbles','Bubbles'],['teeth','Castle teeth'],['drips','Drips'],['fuzz','Fuzz'],['mix','A different one on each echo']]],['lsmove','Edge changes','s',[['still','Never'],['bass','Grows with the bass'],['beat','New on every beat'],['run','Runs around the shape']]],['lsz','Edge size','r',5,100,1,pc],['lcnt','How many points','r',5,100,1,v=>v]],
+ 'g-ol3':[['lstyle','Edge','s',[['smooth','Smooth'],['spikes','Spikes'],['even','Even spikes'],['needles','Needles'],['zigzag','Zigzag'],['saw','Saw teeth'],['squares','Squares'],['waves','Waves'],['fuzz','Fuzz'],['mix','A different one on each echo']]],['lsmove','Edge changes','s',[['still','Never'],['bass','Grows with the bass'],['beat','New on every beat'],['run','Runs around the shape']]],['lsz','Edge size','r',5,100,1,pc],['lcnt','How many points','r',10,100,1,v=>v],['lsvar','Variation','r',0,100,1,pc]],
  'g-kal':[['kal','Mirror effect','s',[['none','None'],['kal','Kaleidoscope'],['h','Left and right'],['v','Top and bottom'],['quad','Four corners'],['ring','Flower, turned copies'],['tile','Mirrored tiles'],['drop','Endless centre']]],['kseg','How many parts','r',2,16,1,v=>v],['kzoom','Zoom','r',30,300,5,pc],['kang','Angle','r',0,360,1,v=>v+' deg'],['kspin','Spin','r',-100,100,5,v=>v]],
  'g-bg':[['bg','Background','s',[['white','White'],['black','Black'],['grey','Grey'],['color','My own colours'],['image','Image'],['clear','Transparent']]]],
  'g-bga':[['bgAnim','Change the colour','s',[['still','Never, use the first one'],...WHEN]]],
@@ -106,7 +106,7 @@ function sync(){
  for(const k of['ink','paperC'])$(k).value=S[k];if(it)$('iink').value=it.iink;
  for(const h in LISTS)list(h);
  const show=(id,v)=>{const e=$(id);(e.closest('.f,.t')||e).hidden=!v};
- show('every',S.omode==='every');for(const k of['lsmove','lsz','lcnt'])show(k,S.lstyle!=='smooth');show('ochance',S.omode==='random');show('texPart',S.texOn!=='front');show('texTint',S.texs.includes('own'));show('turn',S.path==='circle'||S.path==='orbit');show('ring',S.path==='ripple'||S.npts>1&&S.pts.slice(0,S.npts).some(p=>p.path==='ripple'));
+ show('every',S.omode==='every');for(const k of['lsmove','lsz','lcnt'])show(k,S.lstyle!=='smooth');show('lsvar',['spikes','needles','fuzz','mix'].includes(S.lstyle));$('lsnew').hidden=S.lstyle==='smooth';show('ochance',S.omode==='random');show('texPart',S.texOn!=='front');show('texTint',S.texs.includes('own'));show('turn',S.path==='circle'||S.path==='orbit');show('ring',S.path==='ripple'||S.npts>1&&S.pts.slice(0,S.npts).some(p=>p.path==='ripple'));
 
  const tx=it?.kind==='text';$('txtbox').hidden=!tx;$('shapebox').hidden=tx;if(tx&&document.activeElement!==$('txt'))$('txt').value=it.txt;show('tn',tx&&(it.tstep==='beat'||it.tstep==='sec')&&it.tsplit!=='all');show('tstep',tx&&it.tsplit!=='all');$('tapbox').hidden=!(tx&&it.tstep==='time');$('sperow').hidden=!(tx&&it.tstep==='live');ptsUI();dropsUI();
  for(const k of['kzoom','kang','kspin'])show(k,S.kal!=='none');show('kseg',['kal','ring','tile','drop'].includes(S.kal));
@@ -176,7 +176,7 @@ function shuffle(){const w=S.shWild/100,r=(a,b)=>Math.round(a+Math.random()*(b-a
  if(S.shPts){const n=any(w<.5?[1,1,2,3]:[1,2,3,4,5]);Object.assign(o,{npts:n,pts:newPts().map(q=>({...q,path:on(w*.7)?any(PATHS)[0]:'same'}))});if(S.shMove&&n>1)o.size=Math.round(p.size/(1+n*.16))}
  if(S.shCol)Object.assign(o,{colors:[...any(pals)],cpulse:on(w*.5),fmode:on(w*.8)?any(['beat','sec','echo']):'still'});
  if(S.shTex)Object.assign(o,on(.2+w*.5)?{texs:pats(),texMode:any(['random','cycle','beat']),texCs:on(w)?['#000000',...any(PALS).slice(0,2)]:['#000000'],texPart:r(30+w*30,100),texSize:r(25,60)}:{texs:[]});
- if(S.shLine)Object.assign(o,{omode:any(w<.5?['random','random','every']:['random','every','all']),ochance:r(15,30+w*50),every:r(3,9),seed:r(1,99),lvar:on(w*.4),lnum:on(w*.6)?r(2,2+Math.round(w*3)):1,lw:r(7,12),lines:['#ffffff',...any(PALS).slice(0,r(0,1+Math.round(w*2)))],lanim:on(w)?any(['beat','run']):'still',ltexs:on(w*.2)?pats():[],lstyle:on(.25+w*.5)?any([...LSTY,'mix']):'smooth',lsmove:any(['still','bass','bass','beat','run']),lsz:r(15,30+w*40),lcnt:r(15,50)});
+ if(S.shLine)Object.assign(o,{omode:any(w<.5?['random','random','every']:['random','every','all']),ochance:r(15,30+w*50),every:r(3,9),seed:r(1,99),lvar:on(w*.4),lnum:on(w*.6)?r(2,2+Math.round(w*3)):1,lw:r(7,12),lines:['#ffffff',...any(PALS).slice(0,r(0,1+Math.round(w*2)))],lanim:on(w)?any(['beat','run']):'still',ltexs:on(w*.2)?pats():[],lstyle:on(.25+w*.5)?any([...LSTY,'mix']):'smooth',lsmove:any(['still','bass','bass','beat','run']),lsz:r(15,30+w*30),lcnt:r(30,70),lsvar:r(0,70),lseed:r(0,99)});
  if(S.shKal)Object.assign(o,{kal:on(.6)?any(['kal','h','v','quad','ring','drop']):'none',kseg:r(3,8),kzoom:100,kang:r(0,180),kspin:on(w*.6)?any([20,-20]):0});
  if(S.shBg&&S.bg!=='image')Object.assign(o,{bg:any(['white','white','black','color']),bgcs:[...any(pals)],bgAnim:on(w)?any(['beat','sec']):'still'});
  if(Object.keys(o).length){set(o);frame0()}}
@@ -253,7 +253,7 @@ function trace(c,soft){if(soft){const q=new OffscreenCanvas(Math.ceil(c.width*.4
 /* curves of a mask, made once; a picture in its own colours gets a two-tone version for the burst */
 function curves(m,t,A,fr){if(m.vec!==undefined)return m.vec;if(!m.full)return m.vec={ink:trace(m.c),body:m.b&&trace(m.b),r:1,src:m.b||m.c};const f=A.mov?fr%A.frames.length:0,F=frameOf(A,f),z=mask(A,F,{...t,bw:true,paper:true,solid:false});return m.vec=z?{ink:trace(z.c,A.mov),body:z.b&&trace(z.b,A.mov),r:(A.mov?A.frames[f].width:A.raw.width)/F.w,two:true,src:z.b||z.c}:null}
 /* the edge of an outline: spikes, zigzag and the rest, drawn along the shape's contour */
-const LSTY=['spikes','zigzag','saw','waves','bubbles','teeth','drips','fuzz'],LSK={waves:1.4,bubbles:1.3,teeth:1.2,drips:1.7,fuzz:.4};
+const LSTY=['spikes','even','needles','zigzag','saw','squares','waves','fuzz'],LSK={needles:1.3,squares:1.2,waves:1.5,fuzz:.45};
 function loops(c){const k=Math.min(1,420/Math.max(c.width,c.height)),w=Math.max(1,Math.round(c.width*k)),h=Math.max(1,Math.round(c.height*k)),o=new OffscreenCanvas(w,h),g=o.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(c,0,0,w,h);const d=g.getImageData(0,0,w,h).data,W=w+2,H=h+2,V=new Uint8Array(W*H);
  for(let y=0;y<h;y++)for(let x=0,i=y*w*4+3,j=(y+1)*W+1;x<w;x++,i+=4,j++)V[j]=d[i];
  const T=[null,[3,0],[0,1],[3,1],[1,2],[3,0,1,2],[0,2],[3,2],[2,3],[2,0],[0,1,2,3],[2,1],[1,3],[1,0],[0,3],null],nx=new Int32Array(2*W*H).fill(-1),E=(e,x,y)=>e===0?2*(y*W+x):e===1?2*(y*W+x+1)+1:e===2?2*((y+1)*W+x):2*(y*W+x)+1;
@@ -264,7 +264,7 @@ function loops(c){const k=Math.min(1,420/Math.max(c.width,c.height)),w=Math.max(
   while(st.length){const[a,b]=st.pop(),[x0,y0]=R[a],dx=R[b][0]-x0,dy=R[b][1]-y0,l=Math.hypot(dx,dy)||1;let best=.5,bi=-1;for(let i=a+1;i<b;i++){const q=Math.abs((R[i][0]-x0)*dy-(R[i][1]-y0)*dx)/l;if(q>best){best=q;bi=i}}if(bi>0){keep[bi]=1;st.push([a,bi],[bi,b])}}
   const Q=R.slice(0,-1).filter((_,i)=>keep[i]);if(Q.length<3)continue;let ar=0;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];ar+=a[0]*b[1]-b[0]*a[1]}out.push({p:Q.map(([x,y])=>[x/k,y/k]),a:ar/2/k/k})}
  let big=0;for(const r of out)if(Math.abs(r.a)>Math.abs(big))big=r.a;for(const r of out)r.o=Math.sign(r.a)===Math.sign(big);return out}
-function edgePath(RS,Z,A,P,base){const out=new Path2D(),st=Z.st;let sd=(Z.sd*7919+13)%2147483647||1;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;P*=LSK[st]||1;if(st==='fuzz')A*=.6;
+function edgePath(RS,Z,A,P,base){const out=new Path2D(),st=Z.st;let sd=(Z.sd*7919+13)%2147483647||1;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;P*=LSK[st]||1;if(st==='fuzz')A*=.6;if(st==='squares'||st==='waves')A*=.45;const vr=(Z.vr??40)/100;
  for(const{p,o,a:ar}of RS){const n0=p.length,cum=[0];for(let i=0;i<n0;i++){const a=p[i],b=p[(i+1)%n0];cum.push(cum[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))}const L=cum[n0];if(L<1||!o&&L<TAU*base*1.6)continue;
   const M=Math.min(3000,Math.max(24,Math.ceil(L/Math.max(.5,Math.min(P/10,4))))),X=new Float32Array(M),Y=new Float32Array(M);for(let i=0,s=0;i<M;i++){const t=i*L/M;while(cum[s+1]<t)s++;const f=(t-cum[s])/(cum[s+1]-cum[s]||1),a=p[s],b=p[(s+1)%n0];X[i]=a[0]+(b[0]-a[0])*f;Y[i]=a[1]+(b[1]-a[1])*f}
   const sg=Math.sign(ar)||1,w=Math.max(2,Math.round(M*Math.min(P,L/6)/L/3)),NX=new Float32Array(M),NY=new Float32Array(M);for(let i=0;i<M;i++){const a=(i+w)%M,b=(i-w+M)%M,tx=X[a]-X[b],ty=Y[a]-Y[b],l=Math.hypot(tx,ty)||1;NX[i]=ty/l*sg;NY[i]=-tx/l*sg}
@@ -276,16 +276,16 @@ function edgePath(RS,Z,A,P,base){const out=new Path2D(),st=Z.st;let sd=(Z.sd*791
    for(let i=0;i<k;i++){const a=u0+i*q;
     if(st==='zigzag'){add(a,0);add(a+q/2,A)}
     else if(st==='saw'){add(a,0);add(a+q*.85,A)}
-    else if(st==='spikes'){let l=.3+.7*rnd();if(rnd()<.16)l*=1.6+.6*rnd();add(a+(rnd()-.5)*q*.3,0);add(a+q*(.4+.2*rnd()),A*l)}
-    else if(st==='fuzz'){add(a,0);add(a+q/2,A*(.15+rnd()**2*1.3))}
-    else if(st==='teeth'){add(a,0);add(a+q*.02,A);add(a+q*.5,A);add(a+q*.52,0)}
-    else if(st==='waves'||st==='bubbles'){const S=Math.max(4,Math.ceil(q));for(let t=0;t<S;t++){const f=t/S;add(a+f*q,st==='waves'?A*.5*(1-Math.cos(TAU*f)):A*Math.sin(Math.PI*f))}}
-    else if(st==='drips'){if(ny(a+q/2)>.35&&rnd()<.65){const l=A*(.6+1.8*rnd());add(a,0);add(a+q*.2,0);for(let t=1;t<12;t++){const x=t/6-1;add(a+q*(.2+.6*t/12),l*Math.pow(1-x*x,.25),1)}add(a+q*.8,0)}else for(let t=0;t<4;t++)add(a+t*q/4,0)}
+    else if(st==='spikes'){let l=1-vr*.7*rnd();if(rnd()<vr*.25)l*=1+.9*rnd();add(a+(rnd()-.5)*q*.3*vr,0);add(a+q*(.5+(rnd()-.5)*.2*vr),A*l)}else if(st==='even'){add(a,0);add(a+q/2,A*.8)}else if(st==='needles'){const l=1-vr*.6*rnd();add(a,0);add(a+q*.35,0);add(a+q*.5,A*1.1*l);add(a+q*.65,0)}
+    else if(st==='fuzz'){add(a,0);add(a+q/2,A*(1-vr+vr*(.15+rnd()**2*1.3)))}
+    else if(st==='squares'){add(a,0);add(a+q*.3,0);add(a+q*.31,A);add(a+q*.69,A);add(a+q*.7,0)}
+    else if(st==='waves'){const S=Math.max(4,Math.ceil(q));for(let t=0;t<S;t++){const f=t/S;add(a+f*q,A*.5*(1-Math.cos(TAU*f)))}}
     else add(a,0)}}
   out.moveTo(...U[0]);for(let i=1;i<U.length;i++)out.lineTo(...U[i]);out.closePath()}
  return out}
 let lastPrev='';function prev(){const t=cur();if(!t)return;const A=AS.get(t.id);if(!A?.ok)return;const m=maskOf(t,0),key=t.id+A.mkey;if(key===lastPrev)return;lastPrev=key;if(A.txt){say('');return}say(m?'':'Nothing is dark enough at this threshold. Raise it, or swap black and white.');
  const src=A.mov?A.frames[0]:A.raw;for(const[id,c] of[['pa',src],['pb',m?.c]]){const q=$(id).getContext('2d');q.fillStyle=id==='pa'&&A.alpha&&A.auto.invert?'#2d297b':'#fff';q.fillRect(0,0,320,240);if(c){const k=Math.min(300/c.width,220/c.height);q.imageSmoothingQuality='high';q.drawImage(c,160-c.width*k/2,120-c.height*k/2,c.width*k,c.height*k)}}}
+$('lsnew').onclick=()=>set({lseed:(S.lseed||0)+1});
 $('autothr').onclick=()=>{const t=cur(),A=AS.get(t?.id);if(!A?.ok||A.txt)return;const F=frameOf(A,0),o=otsu(tone(F,t.detail),alphaOf(A,F,t));set({thr:t.invert?255-o:o})};
 
 /* ---------- cut out a face or object, on this device ---------- */
@@ -539,7 +539,7 @@ const BG={white:'#ffffff',black:'#000000',grey:'#383838'};
 const movAt=(A,t,n)=>{const L=A.frames.length,md=(a,b)=>(a%b+b)%b;if(!A.gif)return md(Math.floor(n/FPS*VFPS),L);const at=A.at,z=md(n/FPS*10*t.gsp,at[L-1]);let f=0;while(at[f]<=z&&f<L-1)f++;return f};
 class Painter{ // keeps shapes already coloured at the output size
  constructor(W,H,s,q){Object.assign(this,{W,H,s,q,im:{...IM},sp:new Map(),px:0,acc:null,k:-1,g0:new Map()});this.u=Math.min(W,H);this.o=Math.max(1,Math.min(1.15*(1+(s.trail<INF?Math.max(0,s.tail):0)/100*1.1),2200/(s.size/100*this.u)));if(q.em.some(m=>m.path==='ripple'))this.o=Math.max(this.o,Math.min(2.2,1500/(s.size/100*this.u)));this.rr=Math.max(.006*this.u*this.o,s.lw/2000*this.u*this.o);
-  this.r=s.lw/2000*this.u*(.4+s.size/75)*this.o/1.15*1.15;this.pad=Math.ceil(this.r*(s.lvar?1.9:1)*(s.lw?s.lnum:0))+3;this.rg=new Map();this.ep=new Map();this.j0=s.lnum>1?1:0;this.su=s.size/100*this.u*this.o;this.ea=this.su*(s.lsz??35)/100*.12;this.eP=this.su*2/(s.lcnt||30);if(s.lstyle&&s.lstyle!=='smooth'&&s.lw)this.pad+=Math.ceil(this.ea*(s.lsmove==='bass'?1.5:1)*2.4*(s.lvar?1.9:1));if(q.em.some(m=>m.path==='ripple'))this.pad=Math.max(this.pad,Math.ceil(this.rr)+3);
+  this.r=s.lw/2000*this.u*(.4+s.size/75)*this.o/1.15*1.15;this.pad=Math.ceil(this.r*(s.lvar?1.9:1)*(s.lw?s.lnum:0))+3;this.rg=new Map();this.ep=new Map();this.j0=s.lnum>1?1:0;this.su=s.size/100*this.u*this.o;this.ea=this.su*(s.lsz??35)/100*.04;this.eP=this.su/(s.lcnt||45);if(s.lstyle&&s.lstyle!=='smooth'&&s.lw)this.pad+=Math.ceil(this.ea*1.2*1.9);if(q.em.some(m=>m.path==='ripple'))this.pad=Math.max(this.pad,Math.ceil(this.rr)+3);
   const L=s.trail>=INF?2:q.trail*q.em.length;this.max=clamp(L*3*(s.size/100*this.u*this.o)**2*.8,40e6,130e6);
   const C=(n,salt,r)=>chain(n,salt,r);this.tx=C(s.texs.length,31,s.texMode!=='cycle');this.tc=C(s.texCs.length,33,s.texPick==='random');this.lt=C(s.ltexs.length,35,true);this.bc=C(s.bgcs.length,37,false);
   this.own=q.its.map(({t})=>t.cm==='own'?t.cols:t.cm==='random'?WILD:s.colors);this.fc=this.own.map((c,i)=>{const a=[...new Set([...c,q.its[i].t.cm==='own'?q.its[i].t.iink:s.ink])];return[a,C(a.length,41+i,true)]})}
@@ -547,9 +547,9 @@ class Painter{ // keeps shapes already coloured at the output size
  geo(it,fr){const m=maskOf(this.q.its[it].t,fr);if(!m)return null;let g=this.g0.get(m.id);if(!g){const f=this.s.size/100*this.u/(m.nm||Math.max(m.w,m.h))*this.o;g={m,f,w:Math.ceil(m.w*f)+2*this.pad,h:Math.ceil(m.h*f)+2*this.pad};this.g0.set(m.id,g);if(this.g0.size>400)this.g0.delete(this.g0.keys().next().value)}return g}
  base(G,kind){const{m,f,w,h}=G,P=this.pad;return this.keep(m.id+kind,w,h,x=>{x.imageSmoothingQuality='high';x.drawImage(kind==='body'?m.b:m.c,m.x,m.y,m.w,m.h,P,P,m.w*f,m.h*f)})}
  grow(G,j,v){const r=this.r*v;return this.keep(G.m.id+'grow'+j+'|'+v,G.w,G.h,x=>{const b=j?this.grow(G,j-1,v):this.base(G,G.m.b?'body':'ink'),n=Math.max(14,Math.ceil(r*3));for(const q of r>6?[r,r/2]:[r])for(let i=0;i<n;i++)x.drawImage(b,Math.cos(TAU*i/n)*q,Math.sin(TAU*i/n)*q);x.drawImage(b,0,0)})}
- edge(d,head,I,bt){const s=this.s;if(!s.lstyle||s.lstyle==='smooth')return null;let st=s.lstyle,lv=3,sd=s.seed,ph=0;if(st==='mix')st=LSTY[Math.floor(hash(head?bt:d.k,17)*LSTY.length)];const m=s.lsmove;if(m==='bass')lv=this.q.LB?.[head?I:d.i]||0;else if(m==='beat')sd+=head?bt:d.b;else if(m==='run')ph=(head?Math.floor(I/4):d.k)%8;return{st,lv,sd,ph,key:st+lv+'.'+sd+'.'+ph}}
+ edge(d,head,I,bt){const s=this.s;if(!s.lstyle||s.lstyle==='smooth')return null;let st=s.lstyle,lv=3,sd=s.seed+(s.lseed||0)*131,ph=0;if(!LSTY.includes(st)&&st!=='mix')st='spikes';if(st==='mix')st=LSTY[Math.floor(hash(head?bt:d.k,17)*LSTY.length)];const m=s.lsmove;if(m==='bass')lv=this.q.LB?.[head?I:d.i]||0;else if(m==='beat')sd+=head?bt:d.b;else if(m==='run')ph=(head?Math.floor(I/4):d.k)%8;const vr=s.lsvar??40;return{st,lv,sd,ph,vr,key:st+lv+'.'+sd+'.'+ph+'.'+vr}}
  rings(G){let r=this.rg.get(G.m.id);if(!r){r=loops(this.base(G,G.m.b?'body':'ink'));this.rg.set(G.m.id,r);if(this.rg.size>300)this.rg.delete(this.rg.keys().next().value)}return r}
- epath(id,R,Z,base,u){const k=id+Z.key+'|'+base.toFixed(2)+'|'+u;let p=this.ep.get(k);if(!p){p=edgePath(R,Z,this.ea*(.25+.25*Z.lv)*u,this.eP*u,base*u);this.ep.set(k,p);if(this.ep.size>600)this.ep.delete(this.ep.keys().next().value)}return p}
+ epath(id,R,Z,base,u){const k=id+Z.key+'|'+base.toFixed(2)+'|'+u;let p=this.ep.get(k);if(!p){p=edgePath(R,Z,this.ea*(.7+.1*Z.lv)*u,this.eP*u,base*u);this.ep.set(k,p);if(this.ep.size>600)this.ep.delete(this.ep.keys().next().value)}return p}
  growZ(G,j,v,Z){return this.keep(G.m.id+'gz'+j+'|'+v+Z.key,G.w,G.h,x=>{const j0=this.j0,p=this.epath(G.m.id,this.rings(G),Z,this.r*v*(j0+1),1);x.drawImage(this.grow(G,j,v),0,0);x.fillStyle=x.strokeStyle='#000';x.fill(p);if(j>j0){x.lineJoin='miter';x.miterLimit=10;x.lineWidth=2*this.r*v*(j-j0);x.stroke(p)}})}
  tint(G,kind,j,v,c,tex,tc,Z){const z=Z&&kind==='line'&&j>=this.j0?Z:null;return this.keep(G.m.id+kind+j+v+c+(tex||'')+(tex?tc:'')+(z?'z'+z.key:''),G.w,G.h,x=>{const s=this.s,b=kind==='line'?(z?this.growZ(G,j,v,z):this.grow(G,j,v)):this.base(G,kind);x.drawImage(b,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,G.w,G.h);if(!tex)return;
    const own=tex==='own',T=own?this.im.own:tile(tex),k=Math.max(G.w,G.h)*s.texSize/100/(own?Math.max(T.width,T.height):TZ);let t=T;if(!own){t=new OffscreenCanvas(TZ,TZ);const z=t.getContext('2d');z.drawImage(T,0,0);z.globalCompositeOperation='source-in';z.fillStyle=tc===c?(s.colors.find(q=>q!==c)||'#ffffff'):tc;z.fillRect(0,0,TZ,TZ)}

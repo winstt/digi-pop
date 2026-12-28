@@ -55,3 +55,6 @@ Matyas Snow is the author's own typeface. It is not open source: all rights rese
 - [PDF.js](https://github.com/mozilla/pdf.js) 3.11.174, Apache-2.0, loaded from cdnjs
 - Arimo, Jost, Anton, Italianno and Caveat fonts, SIL Open Font License 1.1, and Special Elite, Apache-2.0, see `licenses/`
 - Doto and Michroma fonts, SIL Open Font License 1.1, see `licenses/`
+
+## Version 11
+- Outline edges: spikes, zigzag, saw teeth, waves, bubbles, castle teeth, drips, fuzz, or a different one on each echo. They can stay still, grow with the bass, change on every beat or run around the shape. With several outlines, the first stays smooth and the rest follow the edge.

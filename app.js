@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),clamp=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2
 const PT0=[[.5,.5],[.22,.25],[.78,.25],[.22,.76],[.78,.76]],newPts=()=>PT0.map(([x,y])=>({x,y,path:'same',item:'mix'}));
 const DEF={items:[],dyn:75,npts:1,pts:newPts(),auto:'off',ring:'logo',shMove:true,shTrail:true,shPts:false,shCol:true,shTex:true,shLine:true,shKal:false,shBg:false,shWild:35,swap:'beat',swapN:4,swapRand:false,
  colors:['#2db6ee','#38ff92','#a5226e','#ee663b'],ink:'#000000',paperC:'#ffffff',between:true,cpulse:false,fmode:'still',
- omode:'random',every:6,ochance:35,lines:['#ffffff','#38ff92','#ee663b'],lpick:'random',lanim:'beat',lw:10,lnum:1,lvar:false,ltexs:[],seed:3,lstyle:'smooth',lsmove:'bass',lsz:35,lcnt:45,lsvar:60,lslong:25,lseed:0,lsall:true,
+ omode:'random',every:6,ochance:35,lines:['#ffffff','#38ff92','#ee663b'],lpick:'random',lanim:'beat',lw:10,lnum:1,lvar:false,ltexs:[],seed:3,lstyle:'smooth',lsmove:'bass',lsz:35,lcnt:45,lsvar:60,lslong:25,lseed:0,lsall:true,grid:false,gmix:60,gbar:'punch',
  texs:[],texMode:'random',texOn:'echoes',texPart:100,texSize:40,texTint:false,texCs:['#000000'],texPick:'random',
  kal:'none',kseg:6,kang:0,kspin:0,kzoom:100,
  bg:'white',bgcs:['#ff3098','#ffd400','#00ce65'],bgAnim:'beat',bgDim:0,
@@ -77,6 +77,7 @@ const BANDS=[['bass','Bass, 30–150 Hz','--pink'],['mid','Mids, 150–2,500 Hz'
 UI.snd=BANDS.flatMap(([b,l])=>[[b+'To',l,'s',TO],[b+'Amt','Amount','r',0,100,1,pc]]);
 $('g-snd').innerHTML=BANDS.map(([b,l,c],i)=>`<div class="band" style="border-color:var(${c})">${UI.snd.slice(i*2,i*2+2).map(ctl).join('')}</div>`).join('');
 UI.dyn=[['dyn','How much the picture follows them','r',0,100,5,pc]];$('g-dyn').innerHTML=ctl(UI.dyn[0]);
+UI.grid=[['grid','Follow the beat grid','t'],['gmix','Beat punch','r',0,100,5,pc],['gbar','First beat of each bar','s',[['punch','Hits harder'],['bars','Colours and edges change only here'],['none','Same as the other beats']]]];$('g-grid').innerHTML=UI.grid.map(ctl).join('');
 UI.beat=[['beat','Outline and jump colour on every beat','t']];$('g-snd').insertAdjacentHTML('beforeend',ctl(UI.beat[0]));
 const FIELDS=Object.values(UI).flat();
 $('tabs').innerHTML=[...'abcde'].map(g=>`<div class="g-${g}" role="presentation">${TABS.filter(t=>t[2]===g).map(([k,l])=>`<button role="tab" id="tab-${k}" data-s="${k}" aria-controls="s-${k}">${l}</button>`).join('')}</div>`).join('');
@@ -106,7 +107,7 @@ function sync(){
  for(const k of['ink','paperC'])$(k).value=S[k];if(it)$('iink').value=it.iink;
  for(const h in LISTS)list(h);
  const show=(id,v)=>{const e=$(id);(e.closest('.f,.t')||e).hidden=!v};
- show('every',S.omode==='every');for(const k of['lsmove','lsz','lcnt'])show(k,S.lstyle!=='smooth');show('lsall',S.lstyle!=='smooth'&&S.lsmove!=='still');show('lsvar',['spikes','needles','fuzz','mix'].includes(S.lstyle));show('lslong',S.lstyle==='spikes'||S.lstyle==='mix');$('lsnew').hidden=S.lstyle==='smooth';show('ochance',S.omode==='random');show('texPart',S.texOn!=='front');show('texTint',S.texs.includes('own'));show('turn',S.path==='circle'||S.path==='orbit');show('ring',S.path==='ripple'||S.npts>1&&S.pts.slice(0,S.npts).some(p=>p.path==='ripple'));
+ show('every',S.omode==='every');show('gmix',S.grid);show('gbar',S.grid);gridUI();for(const k of['lsmove','lsz','lcnt'])show(k,S.lstyle!=='smooth');show('lsall',S.lstyle!=='smooth'&&S.lsmove!=='still');show('lsvar',['spikes','needles','fuzz','mix'].includes(S.lstyle));show('lslong',S.lstyle==='spikes'||S.lstyle==='mix');$('lsnew').hidden=S.lstyle==='smooth';show('ochance',S.omode==='random');show('texPart',S.texOn!=='front');show('texTint',S.texs.includes('own'));show('turn',S.path==='circle'||S.path==='orbit');show('ring',S.path==='ripple'||S.npts>1&&S.pts.slice(0,S.npts).some(p=>p.path==='ripple'));
 
  const tx=it?.kind==='text';$('txtbox').hidden=!tx;$('shapebox').hidden=tx;if(tx&&document.activeElement!==$('txt'))$('txt').value=it.txt;show('tn',tx&&(it.tstep==='beat'||it.tstep==='sec')&&it.tsplit!=='all');show('tstep',tx&&it.tsplit!=='all');$('tapbox').hidden=!(tx&&it.tstep==='time');$('sperow').hidden=!(tx&&it.tstep==='live');ptsUI();dropsUI();
  for(const k of['kzoom','kang','kspin'])show(k,S.kal!=='none');show('kseg',['kal','ring','tile','drop'].includes(S.kal));
@@ -414,6 +415,35 @@ function sampleBeat(){const sr=44100,T=16,b=new AudioBuffer({length:sr*T,sampleR
   const r=[55,55,65.4,49][bar%4];add(t+bt/2,.22,x=>Math.sin(TAU*r*x)*Math.exp(-x*7)*.35);
   if(bar%4>0||k%3===0)for(const[q,m] of[[0,4],[.5,[6,4.8,8,6][k%4]]])add(t+q*bt,.24,x=>(Math.sin(TAU*r*m*x)+.4*Math.sin(TAU*r*m*2*x))*Math.exp(-x*11)*.17)}
  for(let i=0;i<d.length;i++)d[i]=Math.tanh(d[i]*1.1)*.85;return b}
+/* ---------- beat grid: Beat This! (Foscarin, Schlüter, Widmer, JKU Linz, ISMIR 2024, MIT), final0 model, run by @jgorset/beat-this (MIT) in a worker ---------- */
+const BTPARTS=['models/beat-this.onnx.1','models/beat-this.onnx.2','models/beat-this.onnx.3'],BTSIZE=83008106;let gridBusy=null,gridErr='',gridProg='',GC=null;
+const gridKey=s=>'bg:'+s.name+'|'+s.N;
+function gridOf(s){if(!S.grid||!s?.G||s.live||s.tap)return s;const k=s.N+'|'+S.gmix+'|'+S.gbar;if(GC?.s===s&&GC.k===k)return GC.g;
+ const N=s.N,{beats:bt,downbeats:db}=s.G,beats=new Uint8Array(N),down=new Uint8Array(N),P=new Float32Array(N).fill(0),mix=S.gmix/100,bar=S.gbar;
+ const fr=bt.map(t=>Math.round(t*FPS)).filter(f=>f>=0&&f<N),dn=new Set(db.map(t=>Math.round(t*FPS)));
+ for(let j=0;j<fr.length;j++){const f=fr[j],d=[...[-1,0,1]].some(o=>dn.has(f+o)),len=Math.max(8,(fr[j+1]??f+30)-f);if(d)down[f]=1;if(bar!=='bars'||d)beats[f]=1;const top=d&&bar==='punch'?1:.82;for(let k=0;k<len&&f+k<N;k++)P[f+k]=Math.max(P[f+k],top*Math.exp(-k/(len*.22)))}
+ const e0=s.E[0],e1=s.E[1],L=new Float32Array(N),w=Math.round(FPS*.4);let q=[];// loudness around each moment, so quiet parts stay quiet
+ for(let i=0;i<N;i++){let m=0;for(let j=Math.max(0,i-w);j<=Math.min(N-1,i+w);j+=3)m=Math.max(m,e0[j]*.8+e1[j]*.5);L[i]=Math.min(1,m)}
+ const E0=new Float32Array(N);for(let i=0;i<N;i++)E0[i]=e0[i]*(1-mix)+P[i]*L[i]*mix;
+ const g={E:[E0,s.E[1],s.E[2]],beats,down};GC={s,k,g};return g}
+async function btModel(){let m=await db(q=>q.get('btmodel')).catch(()=>null);if(m&&m.byteLength===BTSIZE)return m;const out=new Uint8Array(BTSIZE);let o=0;
+ for(const p of BTPARTS){const r=await fetch(p);if(!r.ok)throw new Error('model');const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;out.set(value,o);o+=value.length;gridProg='Downloading the beat model, '+Math.round(o/BTSIZE*100)+'%';gridUI()}}
+ if(o!==BTSIZE)throw new Error('model');db(q=>q.put(out.buffer,'btmodel')).catch(()=>{});return out.buffer}
+async function runGrid(s){if(gridBusy||!s?.buf||s.G)return;gridErr='';const old=await db(q=>q.get(gridKey(s))).catch(()=>null);if(old?.beats){s.G=old;dirty=true;gridUI();return}
+ gridBusy=s;gridProg='Getting ready';gridUI();
+ try{if(location.protocol==='file:')throw new Error('file');const model=await btModel();gridProg='Reading the song';gridUI();
+  const b=s.buf,oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(b.duration*22050)),22050),src=oc.createBufferSource();src.buffer=b;src.connect(oc.destination);src.start();const pcm=(await oc.startRendering()).getChannelData(0);
+  const t0=performance.now(),w=new Worker('beat-worker.js',{type:'module'});
+  const r=await new Promise((ok,no)=>{w.onmessage=e=>{const m=e.data;if(m.done)ok(m);else if(m.error)no(new Error(m.error));else{gridProg='Finding the beat, '+Math.round(m.p*100)+'%';gridUI()}};w.onerror=e=>no(new Error('worker'));w.postMessage({pcm,model},[model])});w.terminate();
+  s.G={beats:r.beats,downbeats:r.downbeats,how:r.prov,sec:Math.round((performance.now()-t0)/1000)};db(q=>q.put(s.G,gridKey(s))).catch(()=>{})}
+ catch(e){gridErr=e.message==='file'?'The beat grid needs the page online. Open DIGI POP from its web address.':'The beat grid could not be made here. The song still follows its sound as before.';console.warn(e)}
+ gridBusy=null;dirty=true;gridUI()}
+function gridUI(){const m=$('gridmsg');if(!m)return;const s=song;if(S.grid&&s&&!s.live&&!s.tap&&s.buf&&!s.G&&!gridBusy&&!gridErr)runGrid(s);
+ let t='';if(!S.grid)t='Finds every beat and the first beat of each bar with a neural network, Beat This!, and keeps the picture on them, also where the kick drum stops. The first time it downloads 83 MB.';
+ else if(s?.live||s?.tap)t='The beat grid works with songs from a file. Live and tapped sound keep their own beat.';
+ else if(gridErr)t=gridErr;else if(gridBusy)t=gridProg+'…';
+ else if(s?.G){const b=s.G.beats,bpm=b.length>8?60*(b.length-1)/(b.at(-1)-b[0]):0;t='Found '+b.length+' beats and '+s.G.downbeats.length+' bars, about '+Math.round(bpm)+' BPM. Pink marks under the timeline are the first beats of bars.'}
+ m.textContent=t}
 /* ---------- live sound ---------- */
 const LN=FPS*60*30;let LV=null;
 function liveSong(){return{live:true,name:'Live sound',N:0,dur:1800,E:[0,1,2].map(()=>new Float32Array(LN)),beats:new Uint8Array(LN),D:flat(LN),q:{e:0,ref:.25,b:0,u:0,ul:0,t:0,c:0,calm:0,at:-1,s:0,k:-999},t0:0,last:-99,env:[0,0,0],lo:[.02,.02,.02],hi:[.12,.12,.12]}}
@@ -507,14 +537,14 @@ function build1(){
  const live=!!song.live,inf=S.trail>=INF,ne=S.npts,trail=inf?INF:Math.max(2,Math.min(S.trail,Math.floor(240/ne))),N=live?LN:Math.max(1,Math.round(clipLen()*FPS)),gap=S.gap,R=inf||live?0:trail*gap+gap,T=N+R+1,f32=()=>new Float32Array(T),o0=live?0:Math.round(S.start*FPS);
  const[W,H]=dims(1000),u=Math.min(W,H),tv=S.travel/100*(ne>1?.55:1),sp=S.speed/100,size=its.map(({m})=>{const k=S.size/100*u/(m.nm||Math.max(m.w,m.h));return[m.w*k/2,m.h*k/2]});
  const em=Array.from({length:ne},(_,e)=>{const q=S.pts[e],own=q.item!=='mix'&&its.findIndex(z=>z.t===S.items[+q.item]);return{X:f32(),Y:f32(),Z:f32(),A:f32(),I:new Uint8Array(T),V:new Int16Array(T),st:[],path:ne>1&&q.path!=='same'?q.path:S.path,cx:(ne>1?q.x:.5)+S.ox,cy:(ne>1?q.y:.5)+S.oy,fix:own>=0&&own!==false?own:-1,p:e*.21,card:null,nc:e,seed:11+e*97,no:-1}});
- const B=new Uint16Array(T),E=new Uint32Array(T),LB=new Uint8Array(T),nextIt=chain(its.length,21,S.swapRand);let beats=0,hit=false,flip=0,roll=0;const vis=f32().fill(1),da=new Int16Array(T).fill(-1),ds=f32(),AM=S.dyn/100,SD=song.D;
+ const SG=gridOf(song),B=new Uint16Array(T),E=new Uint32Array(T),LB=new Uint8Array(T),nextIt=chain(its.length,21,S.swapRand);let beats=0,hit=false,flip=0,roll=0;const vis=f32().fill(1),da=new Int16Array(T).fill(-1),ds=f32(),AM=S.dyn/100,SD=song.D;
  const step=i=>{const n=live?i:(((i-R)%N)+N)%N,f=clamp(o0+n,0,Math.max(0,song.N-1)),e={none:0,size:0,speed:0,shake:0,spin:0,hop:0};
-  for(let b=0;b<3;b++){const q=['bass','mid','high'][b];e[S[q+'To']]+=song.E[b][f]*S[q+'Amt']/100}
+  for(let b=0;b<3;b++){const q=['bass','mid','high'][b];e[S[q+'To']]+=SG.E[b][f]*S[q+'Amt']/100}
   const c0=AM*SD.c[f],tn=AM*SD.t[f],dp=AM*SD.d[f],held=AM>.2&&SD.f[f],ca=c0*(1-Math.min(1,tn*1.3)),boom=SD.a[f]>=0?dp*Math.exp(-SD.a[f]/10):0;
   e.size*=(1-.65*c0)*(1+1.1*dp);e.shake=held?0:e.shake*(1-.95*ca)*(1+1.2*dp)+tn*tn*.5;e.speed*=1-.85*ca;const go=(1-.84*ca)*(1+2.2*tn)*(1+1.5*dp)*(held?.04:1),reach=1-.3*ca-.8*tn,grow=(1-.2*ca)*(1-.45*tn)*(1+boom*.9),twist=tn*tn*.22*Math.sin(i*.55);
   vis[i]=held?.05:Math.max(.05,(1-.75*ca)*(1-.5*tn));if(AM&&SD.a[f]>=0&&SD.a[f]<BURST){da[i]=SD.a[f];ds[i]=dp}
   if(tn>.06){roll+=(1.5+4.5*tn)/FPS;if(roll>=1){roll-=1;hit=true}} // the build-up rolls faster and faster, like a snare
-  LB[i]=Math.min(5,Math.round(song.E[0][f]*5*(1+dp)));if(song.beats[f]){hit=true;beats++}B[i]=beats;E[i]=Math.floor(i/gap);
+  LB[i]=Math.min(5,Math.round(SG.E[0][f]*5*(1+dp)));if(SG.beats[f]){hit=true;beats++}B[i]=beats;E[i]=Math.floor(i/gap);
   const turn=Math.floor((S.swap==='beat'?Math.max(0,beats-1):S.swap==='sec'?i/FPS:i/gap)/S.swapN),dt=sp*(1+3.5*e.speed)*go/FPS,J=i%gap===0&&hit&&S.beat;if(J)flip++;
   em.forEach((m,ei)=>{const ti=m.fix>=0?m.fix:nextIt(turn+ei)%its.length,A=its[ti].A,t=its[ti].t,[aw,ah]=size[ti];let fr=0;m.I[i]=ti;
    if(A.mov)fr=movAt(A,t,n);else if(A.txt){const w=words(t);if(t.tstep==='live')fr=A.said.length?A.said.length-1:-1;else if(t.tsplit!=='all'){if(w.t&&t.tstep==='time'){const s=(o0+n)/FPS;fr=-1;let a=0,b=w.t.length-1;while(a<=b){const c=a+b>>1;if(w.t[c]<=s){fr=c;a=c+1}else b=c-1}}else fr=Math.floor((t.tstep==='sec'?i/FPS:Math.max(0,beats-1))/t.tn)%w.w.length}}m.V[i]=fr;
@@ -668,7 +698,7 @@ function drawTl(){if(!song)return;if(song.live){drawLive();return}const l=clipLe
   g.fillStyle='#1f1b5e';g.fillRect(0,top,w,bot-top);const bw=Math.max(2,Math.min(8,k/FPS*2-1));
   for(let x=0;x<w;x+=bw+1){const t=v0+x/k;if(t<0||t>=song.dur)continue;const i0=Math.floor(t*FPS),i1=Math.max(i0+1,Math.floor((v0+(x+bw+1)/k)*FPS));for(let b=0;b<rows;b++){let m=0;for(let i=i0;i<i1&&i<song.N;i++)m=Math.max(m,song.E[b][i]);const q=Math.max(1,Math.min(1,m)*(rh-3));g.fillStyle=BC[b];g.fillRect(x,top+rh*(b+1)-q,bw,q)}}
   sections(g,w,top,3,X,bot);
-  g.fillStyle='#d7ce79';for(let i=Math.max(0,Math.floor(v0*FPS));i<Math.min(song.N,v1*FPS);i++)if(song.beats[i])g.fillRect(X(i/FPS)-1,top-5,2,5);
+  g.fillStyle='#d7ce79';{const GB=gridOf(song);for(let i=Math.max(0,Math.floor(v0*FPS));i<Math.min(song.N,v1*FPS);i++)if(GB.beats[i]){const d=GB.down?.[i];g.fillStyle=d?'#ff3098':'#d7ce79';g.fillRect(X(i/FPS)-1,top-(d?8:5),2,d?8:5)}}
   const step=[.1,.25,.5,1,2,5,10,15,30,60,120,300].find(s=>s*k>=62)||600;g.font=(h<60?'8px':'10px')+' Michroma,sans-serif';g.textBaseline='top';g.fillStyle='#fff';for(let t=Math.max(0,Math.ceil(v0/step)*step);t<=Math.min(song.dur,v1);t+=step){const x=X(t);g.fillRect(x,top-8,1,8);g.fillText(step<1?mmt(t,step===.25?2:1):mmss(t),Math.min(w-34,x+4),1)}
   if(sim&&sim.its.length>1){let s=0;for(let n=1;n<=sim.N;n++)if(n===sim.N||sim.em[0].I[n+sim.R]!==sim.em[0].I[s+sim.R]){const q=sim.em[0].I[s+sim.R];g.fillStyle=WILD[q%WILD.length];const x0=X(S.start+s/FPS),x1=X(S.start+n/FPS);g.fillRect(x0,bot+2,x1-x0-1,10);s=n}}
   g.fillStyle='rgba(45,41,123,.8)';g.fillRect(0,top-8,a,h);g.fillRect(z,top-8,w-z,h);g.fillStyle='#fff';g.fillRect(X(now)-1,top-8,2,bot-top+8);

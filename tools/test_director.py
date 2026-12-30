@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import page, load_song
 LOOKS = [{}, {'grid': True, 'lstyle': 'spikes', 'lnum': 3, 'npts': 2, 'lsmove': 'live', 'trail': 60},
          {'dyn': 0, 'lstyle': 'mix', 'omode': 'all', 'path': 'circle', 'lpick': 'cycle', 'between': False}]
-SIG = """(l)=>{TT.set(l);TT.set({start:0,len:Math.min(600,TT.s.dur-.1)});TT.build();const q=TT.sim,o={};const h=a=>{let x=2166136261;const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);for(let i=0;i<u.length;i++)x=Math.imul(x^u[i],16777619);return x>>>0};
+SIG = """(l)=>{TT.set(l);TT.set({start:0,len:Math.min(600,TT.s.dur-.1)});TT.build();const q=TT.sim,o={song:TT.s.name+TT.s.N};const h=a=>{let x=2166136261;const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);for(let i=0;i<u.length;i++)x=Math.imul(x^u[i],16777619);return x>>>0};
  for(const k of['vis','B','LB','da','ds'])o[k]=h(q[k]);q.em.forEach((m,e)=>{for(const k of'XYZA')o[k+e]=h(m[k]);o['st'+e]=h(new Float64Array(m.st.flatMap(d=>[d.c,+d.o,d.lo,d.w,+d.t,d.b,d.it])))});
  const P=TT.P(360,360),c=new OffscreenCanvas(360,360),x=c.getContext('2d');for(const n of[200,900,1500]){P.draw(x,Math.min(n,q.N-1));o['px'+n]=h(x.getImageData(0,0,360,360).data)}return o}"""
 async def sigs(app, songs):

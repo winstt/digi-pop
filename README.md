@@ -65,3 +65,9 @@ Matyas Snow is the author's own typeface. It is not open source: all rights rese
 
 ## Version 13
 - Director (Song tab, off by default): `director.js` reads the whole song on top of the beat grid and tells the picture what to do when. It uses no labels such as intro or chorus: every bar is compared with every other bar of the same song, which gives parts, kinds of parts that return, weighted big moments (a drop can come in several steps), build-ups and breaks. Smaller parts get fewer, smaller echoes and shorter spikes; each kind of part gets its own variant of the look (echo colours, patterns, edge, way of moving, the last two above 50 % of "How much it may change"). The kind that lasts longest is the look exactly as set. The strip under the timeline shows the reading. Off, the output is identical to version 12: `tools/test_director.py`.
+
+## Version 14
+- Big moments are graded by real decibels (how far the song jumps, how near its own top it lands, how sharp the hit is), so a soft kick in a soft song swells a little and only a real drop explodes.
+- Every effect has its own lane: spikes follow the highs, echoes how busy the song is, size the bass, the number of outlines the loudness. Each can sink and rise by itself inside a part.
+- Mirrors, a third choice in the Director: as set, a mandala on the big moments, or a mirror for each kind of part. The slice follows the artwork, so it is never empty.
+- The parts found are buttons: one tap cuts that part out in the chosen length. A clip is always directed as a piece of the whole song.

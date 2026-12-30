@@ -38,13 +38,19 @@ function directorOf(s,FPS=60){
  // calm and level: the size of each beat's surroundings, up to but not past an arrival
  const wall=new Set(got.map(g=>beatAt(g.n))),Ls=I.map((_,k)=>{let a=k,z=k+1;while(a>k-3&&a>0&&!wall.has(a))a--;while(z<k+4&&z<K&&!wall.has(z))z++;return mean(I,a,z)});
  for(let k=0;k<K;k++){const a=k?bt[k]:0,z=k<K-1?bt[k+1]:N,nx=k<K-1&&!wall.has(k+1)?Ls[k+1]:Ls[k];for(let n=a;n<z;n++){const v=Ls[k]+(nx-Ls[k])*(n-a)/(z-a);lvl[n]=v;D.c[n]=1-smooth((v-.28)/.36)}}
+ // one lane per effect: what is thin around here goes down, what is rich goes up, judged against the whole song and against the minute around it
+ const lane=v=>{const m=v.map((_,k)=>{let a=k,z=k+1;while(a>k-3&&a>0&&!wall.has(a))a--;while(z<k+4&&z<K&&!wall.has(z))z++;return mean(v,a,z)}),o=new Float32Array(N),y=m.map((x,k)=>{let lo=9,hi=-9;for(let j=Math.max(0,k-32);j<Math.min(K,k+33);j++){lo=Math.min(lo,m[j]);hi=Math.max(hi,m[j])}const r=clamp((hi-lo-.1)/.2,0,1);return x*(1-.6*r)+.6*r*(x-lo)/(hi-lo+1e-6)});for(let k=0;k<K;k++){const a=k?bt[k]:0,z=k<K-1?bt[k+1]:N,q=k<K-1&&!wall.has(k+1)?y[k+1]:y[k];for(let n=a;n<z;n++)o[n]=y[k]+(q-y[k])*(n-a)/(z-a)}return o},lanes={spike:lane(high),trail:lane(dens),size:lane(bass),line:lane(loud)};
  // breaks: the bass drops out for a moment
  const breaks=[];for(let k=8;k<K-1;k++)if(bass[k]<.45&&mean(bass,k-8,k)>.6){let e=k;while(e<K&&bass[e]<.52)e++;if(e<K&&e-k>1&&e-k<=16)breaks.push({a:bt[k],e:bt[e],beats:e-k});k=e}
  for(const b of breaks)if(b.beats<=5)hold.fill(1,b.a,b.e);
- const T=FPS*8;for(const e of eps){const sum=e.reduce((a,g)=>a+g.gain,0),str=clamp(sum/.4,.25,1);let lev=0;
+ // how hard a moment really hits, in decibels, so a soft song keeps soft moments: how far it jumps, how near the top of the song it lands, how sharp the hit is
+ const pw=new Float64Array(N+1),pb=new Float64Array(N+1);for(let n=0;n<N;n++){let a=0,l=0;for(let b=0;b<Q;b++){const v=(Math.exp(MEL[n*Q+b])-1)**2;a+=v;if(b<3)l+=v}pw[n+1]=pw[n]+a;pb[n+1]=pb[n]+l}
+ const en=(p,a,z)=>{a=clamp(a,0,N-1);z=clamp(z,a+1,N);return(p[z]-p[a])/(z-a)},dB=(a,b)=>10*Math.log10((a+1e-4)/(b+1e-4)),tops=[];for(let n=0;n+240<N;n+=60)tops.push(en(pw,n,n+240));const top=pick(tops,.95),
+  force=n=>{let j=0;for(const w of[60,120,240])j=Math.max(j,.5*dB(en(pw,n,n+w),en(pw,n-w,n-5))+.25*dB(en(pb,n,n+w),en(pb,n-w,n-5)));const hit=dB(en(pw,n-1,n+8),en(pw,n-20,n-3)),near=Math.pow(10,Math.min(0,dB(en(pw,n,n+240),top))/20);return clamp((.65*clamp(j/5,0,1)+.35*clamp(hit/10,0,1))*(.25+.75*near),.05,1)};
+ const T=FPS*8;for(const e of eps){const sum=e.reduce((a,g)=>a+g.gain,0);let lev=0;
   e.forEach((g,i)=>{const w=g.gain/sum;lev+=w;let from=g.n;
    {const k=beatAt(g.n),p=got[got.indexOf(g)-1],stop=p?beatAt(p.n):0;let q=k,miss=0;while(q>stop&&k-q<64&&(bass[q-1]<.5||miss++<1&&bass[q-1]<.6))q--;if(k-q>=2){const m=k-q,x=(m-1)/2;let sl=0,sx=0;for(let j=0;j<m;j++){sl+=(j-x)*(high[q+j]+dens[q+j]);sx+=(j-x)**2}const rise=m>3&&sl/sx*m>.15,busy=(mean(high,q,k)+mean(dens,q,k))/2;if(rise){let lo=9,hi=-9;const y=j=>mean(high,j-1,j+3)+mean(dens,j-1,j+3)+mean(loud,j-1,j+3);for(let j=q;j<k;j++){lo=Math.min(lo,y(j));hi=Math.max(hi,y(j))}for(let j=q;j<k-4;j++)if(y(j)<lo+.2*(hi-lo))q=j}if(rise||busy>.45){from=bt[q];const G=rise?1:.65;for(let n=from;n<g.n;n++)D.t[n]=Math.max(D.t[n],G*Math.pow((n-from)/(g.n-from),1.5))}
      for(let n=Math.max(from,g.n-14);n<g.n;n++)D.f[n]=1}}
-   const p=str*Math.sqrt(w);for(let n=g.n;n<Math.min(N,g.n+T);n++){D.d[n]=Math.max(n-g.n<48?0:D.d[n],p*Math.pow(1-(n-g.n)/T,1.3));D.a[n]=n-g.n}D.drops.push({n:g.n,s:p,from,w,level:lev,step:i,of:e.length})})}
- return{D,sec,arr:D.drops,eps:eps.length,steps:eps.filter(e=>e.length>1).length,breaks,hold,lvl,fam,kinds:kinds.length,bars:db,Ib,share:best/all}}
+   const p=force(g.n);for(let n=g.n;n<Math.min(N,g.n+T);n++){D.d[n]=Math.max(n-g.n<48?0:D.d[n],p*Math.pow(1-(n-g.n)/T,1.3));D.a[n]=n-g.n}D.drops.push({n:g.n,s:p,from,w,level:lev,step:i,of:e.length})})}
+ return{D,sec,arr:D.drops,eps:eps.length,steps:eps.filter(e=>e.length>1).length,breaks,hold,lvl,lanes,fam,kinds:kinds.length,bars:db,Ib,share:best/all}}
 if(typeof module!=='undefined')module.exports={directorOf};

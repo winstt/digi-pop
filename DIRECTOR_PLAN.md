@@ -2,7 +2,7 @@
 
 A plan for an implementer (written for Claude Sonnet working in this repo). Read all of it before changing code.
 
-> Status, 30 December 2026: built (version 13). Differences from this plan: arrivals need a sustained bass return after a real gap, or a clearly bigger part (the rule in 4.5 missed or misplaced some); breaks need 2 beats or more; turning the director on makes the grid but does not switch on "Follow the beat grid"; a full part is the preset unchanged and smaller parts only go down; stage 3 also swaps the way of moving and patterns, because colours and edges alone were too hard to see. The reading lives in `director.js`.
+> Status, 30 December 2026: built (version 13), extended in version 14 (README). Differences from this plan: arrivals need a sustained bass return after a real gap, or a clearly bigger part (the rule in 4.5 missed or misplaced some); breaks need 2 beats or more; turning the director on makes the grid but does not switch on "Follow the beat grid"; a full part is the preset unchanged and smaller parts only go down; stage 3 also swaps the way of moving and patterns, because colours and edges alone were too hard to see. The reading lives in `director.js`.
 
 ## 1. Goal
 

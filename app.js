@@ -433,10 +433,12 @@ async function runGrid(s){if(gridBusy||!s?.buf||s.G)return;gridErr='';const old=
  gridBusy=s;gridProg='Getting ready';gridUI();
  try{if(location.protocol==='file:')throw new Error('file');const model=await btModel();gridProg='Reading the song';gridUI();
   const b=s.buf,oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(b.duration*22050)),22050),src=oc.createBufferSource();src.buffer=b;src.connect(oc.destination);src.start();const pcm=(await oc.startRendering()).getChannelData(0);
-  const t0=performance.now(),w=new Worker('beat-worker.js',{type:'module'});
-  const r=await new Promise((ok,no)=>{w.onmessage=e=>{const m=e.data;if(m.done)ok(m);else if(m.error)no(new Error(m.error));else{gridProg='Finding the beat, '+Math.round(m.p*100)+'%';gridUI()}};w.onerror=e=>no(new Error('worker'));w.postMessage({pcm,model},[model])});w.terminate();
+  const t0=performance.now(),base=new URL('ort/',location.href).href,onp=p=>{gridProg='Finding the beat, '+Math.round(p*100)+'%';gridUI()};let r=null,why='';
+  try{const w=new Worker('beat-worker.js',{type:'module'});r=await new Promise((ok,no)=>{let any=false;w.onmessage=e=>{any=true;const m=e.data;if(m.done)ok(m);else if(m.error)no(new Error(m.error));else onp(m.p)};w.onerror=e=>no(new Error(any?'worker stopped':'noworker'));w.postMessage({pcm,model:model.slice(0),base})});w.terminate()}
+  catch(e){why=e.message;console.warn('beat worker',e)}
+  if(!r){gridProg='Finding the beat';gridUI();const M=await import('./beat-worker.js');r=await M.analyse(pcm,model,onp,base)}
   s.G={beats:r.beats,downbeats:r.downbeats,how:r.prov,sec:Math.round((performance.now()-t0)/1000)};db(q=>q.put(s.G,gridKey(s))).catch(()=>{})}
- catch(e){gridErr=e.message==='file'?'The beat grid needs the page online. Open DIGI POP from its web address.':'The beat grid could not be made here. The song still follows its sound as before.';console.warn(e)}
+ catch(e){gridErr=e.message==='file'?'The beat grid needs the page online. Open DIGI POP from its web address.':'The beat grid could not be made here, so the song follows its sound as before. Reason: '+String(e?.message||e).slice(0,160);console.warn(e)}
  gridBusy=null;dirty=true;gridUI()}
 function gridUI(){const m=$('gridmsg');if(!m)return;const s=song;if(S.grid&&s&&!s.live&&!s.tap&&s.buf&&!s.G&&!gridBusy&&!gridErr)runGrid(s);
  let t='';if(!S.grid)t='Finds every beat and the first beat of each bar with a neural network, Beat This!, and keeps the picture on them, also where the kick drum stops. The first time it downloads 83 MB.';

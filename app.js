@@ -378,7 +378,7 @@ function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j
 /* the big shape of a song at every frame: c how calm it is, t how far a build-up is, d how fresh the last drop is, a frames since that drop, f the held breath just before it */
 const flat=N=>({c:new Float32Array(N),t:new Float32Array(N),d:new Float32Array(N),a:new Int16Array(N).fill(-1),f:new Uint8Array(N),drops:[]});
 const DROP=FPS*8,BURST=48;
-function shapeOf(E,air,beats,N){const D=flat(N);if(N<FPS*8)return D;
+function shapeOf(E,air,beats,N,hits){const D=flat(N);if(N<FPS*8)return D;
  const sum=f=>{const C=new Float64Array(N+1);for(let n=0;n<N;n++)C[n+1]=C[n]+f(n);return(a,b)=>{a=clamp(Math.round(a),0,N);b=clamp(Math.round(b),0,N);return b>a?(C[b]-C[a])/(b-a):0}},top=(x,q)=>Float32Array.from(x).sort()[Math.floor(N*q)]||0;
  const en=sum(n=>E[0][n]*.78+E[1][n]*.13+E[2][n]*.09),x=new Float32Array(N);for(let n=0;n<N;n++)x[n]=en(n-18,n+18);
  // of the stretch before, around and after each moment, the steadiest one counts, so the edges between sections stay sharp
@@ -390,6 +390,8 @@ function shapeOf(E,air,beats,N){const D=flat(N);if(N<FPS*8)return D;
  for(let n=FPS*3;n<N-FPS*2;n++){if(!beats[n]&&!(E[0][n]-E[0][n-4]>.28&&E[0][n-5]<.3))continue;const v=(b(n,n+150)-b(n-150,n-6))/bref;if(v>.45&&calm(n-170,n-20)>.4&&calm(n+30,n+210)<.3)cand.push([v,n])}
  const u=sum(n=>air[n]);for(let n=FPS*8;n<N-FPS*3;n++){if(!beats[n]&&!(E[0][n]-E[0][n-4]>.28))continue;const p=u(n-60,n-6),o=Math.max(1e-5,u(n-420,n-300)),q=u(n+15,n+150);if(p>o*1.45&&p>q*1.25&&b(n,n+150)>bref*.65&&calm(n-FPS*20,n)>.3&&calm(n+30,n+210)<.3)cand.push([1.2+p/q*.2,n,1])} // a riser that stops dead, even when kicks roll under it
  cand.sort((p,q)=>q[0]-p[0]);const got=[];for(const[v,n,ro]of cand)if(!got.some(q=>Math.abs(q.n-n)<FPS*9))got.push({n,v,ro});got.sort((p,q)=>p.n-q.n);
+ if(hits)for(const g of got){const n=g.n;let pk=0;for(let i=n;i<Math.min(N,n+12);i++)pk=Math.max(pk,E[0][i]);// a drop starts at its first big hit, not where the loud part settles
+  for(let k=Math.max(FPS*2,n-FPS*1.6);k<n-4;k++){if(!hits[k])continue;let a=0;for(let i=k;i<k+8;i++)a=Math.max(a,E[0][i]);let pre=0;for(let i=k-40;i<k-3;i++)pre+=E[0][i]/37;if(a>=pk*.6&&a>pre*2.2){g.n=k;break}}}
  for(const g of got){const n=g.n;let k=n-12;while(k>0&&n-k<FPS*24&&(D.c[k-1]>.25||g.ro&&n-k<FPS*8))k--;const q=Math.max(0,D.c[Math.max(0,n-60)]);for(let i=Math.max(k,n-50);i<n;i++)D.c[i]=Math.max(D.c[i],q);for(let i=n;i<Math.min(N,n+60);i++)D.c[i]=Math.min(D.c[i],.1);
   const len=n-k;g.s=clamp(g.v,.5,1)*clamp(.35+len/FPS/10,.45,1);const from=Math.max(k,n-FPS*16);let lo=1e9,hi=0,hp=n;for(let i=from+20;i<n-10;i+=5){const y=u(i-20,i+20);lo=Math.min(lo,y);if(y>hi){hi=y;hp=i}}
   let st=n-Math.min(FPS*4,len*.6),gain=.65;if(hi>lo*1.3&&hp>from+(n-from)*.55){st=from;for(let i=from+20;i<hp;i+=5)if(u(i-20,i+20)<lo+.12*(hi-lo))st=i;gain=1}st=Math.round(Math.min(st,n-Math.min(len,FPS*3)));g.from=st;
@@ -399,15 +401,19 @@ function shapeOf(E,air,beats,N){const D=flat(N);if(N<FPS*8)return D;
 async function analyse(buf,name,prog){
  const sr=buf.sampleRate,M=2048,N=Math.max(1,Math.floor(buf.duration*FPS)),ch=[];for(let c=0;c<Math.min(2,buf.numberOfChannels);c++)ch.push(buf.getChannelData(c));
  const win=Float32Array.from({length:M},(_,i)=>.5-.5*Math.cos(TAU*i/M)),re=new Float32Array(M),im=new Float32Array(M),E=[0,1,2].map(()=>new Float32Array(N)),ed=[30,150,2500,12000].map(f=>clamp(Math.round(f*M/sr),1,M/2));ed[1]=Math.max(ed[1],ed[0]+2);
- let t0=performance.now();
+ let t0=performance.now();const OF=new Float32Array(N),pl=new Float32Array(M/2);
  for(let n=0;n<N;n++){const o=Math.round(n*sr/FPS)-M/2;for(let i=0;i<M;i++){let v=0;for(const c of ch)v+=c[o+i]||0;re[i]=v*win[i]/ch.length;im[i]=0}fft(re,im);
   for(let b=0;b<3;b++){let s=0;for(let k=ed[b];k<ed[b+1];k++)s+=Math.hypot(re[k],im[k])*(b===2?2:1);E[b][n]=Math.sqrt(s/(ed[b+1]-ed[b]))}
+  {let fl=0;for(let k=ed[0];k<ed[3];k++){const l=Math.log1p(Math.hypot(re[k],im[k])*4);if(n&&l>pl[k])fl+=(l-pl[k])*(k<ed[1]?3:1);pl[k]=l}OF[n]=fl}
   if(n%64===0&&performance.now()-t0>40){prog?.(n/N);await new Promise(r=>setTimeout(r));t0=performance.now()}}
  const air=new Float32Array(N);for(let n=0;n<N;n++)air[n]=E[1][n]+E[2][n];const beats=new Uint8Array(N);let last=-99;
  for(let b=0;b<3;b++){const e=E[b],q=Float32Array.from(e).sort(),lo=q[Math.floor(N*.15)],hi=q[Math.floor(N*.97)],d=hi-lo;let p=0;
   for(let n=0;n<N;n++){const v=d>1e-5?clamp((e[n]-lo)/d,0,1.1):0;e[n]=p=Math.max(v*v,p*.88)}}
  const B=E[0];for(let n=2;n<N;n++)if(B[n]-B[Math.max(0,n-4)]>.28&&B[n]>.35&&n-last>14){beats[n]=1;last=n}
- return{buf,name,N,E,beats,D:shapeOf(E,air,beats,N),dur:buf.duration}}
+ // hits: sudden new sound across the spectrum, 0 to 1, so a hit counts even inside a quiet part
+ const O=new Float32Array(N),OH=new Float32Array(N),hits=new Uint8Array(N);{const q=Float32Array.from(OF).sort(),lo=q[Math.floor(N*.5)],hi=q[Math.floor(N*.995)]||1;for(let n=0;n<N;n++)O[n]=clamp((OF[n]-lo)/Math.max(1e-6,hi-lo),0,1.2);
+  for(let n=3;n<N-3;n++){let m=0,s=0;for(let i=Math.max(0,n-45);i<Math.min(N,n+45);i++)s+=O[i];m=s/90;if(O[n]>.35&&O[n]>m*2.2&&O[n]>=O[n-1]&&O[n]>=O[n+1]&&O[n]>=O[n-2]&&O[n]>=O[n+2])hits[n]=1}for(let n=0,p=0;n<N;n++)OH[n]=p=Math.max(O[n],p*.9)}
+ return{buf,name,N,E,beats,O:OH,hits,D:shapeOf(E,air,beats,N,hits),dur:buf.duration}}
 function sampleBeat(){const sr=44100,T=16,b=new AudioBuffer({length:sr*T,sampleRate:sr,numberOfChannels:1}),d=b.getChannelData(0),bt=.5;let seed=7;const rn=()=>((seed=seed*16807%2147483647)/1073741823-1);
  const add=(t,len,f)=>{const o=Math.round(t*sr);for(let i=0;i<len*sr&&o+i<d.length;i++)d[o+i]+=f(i/sr)};
  for(let k=0;k<T/bt;k++){const t=k*bt,bar=k>>2;add(t,.35,x=>Math.sin(TAU*(48*x+9*(1-Math.exp(-x*28))))*Math.exp(-x*9)*.75);
@@ -542,7 +548,7 @@ function build1(){
  const SG=gridOf(song),LE=[f32(),f32(),f32()],B=new Uint16Array(T),E=new Uint32Array(T),LB=new Uint8Array(T),nextIt=chain(its.length,21,S.swapRand);let beats=0,hit=false,flip=0,roll=0;const vis=f32().fill(1),da=new Int16Array(T).fill(-1),ds=f32(),AM=S.dyn/100,SD=song.D;
  const step=i=>{const n=live?i:(((i-R)%N)+N)%N,f=clamp(o0+n,0,Math.max(0,song.N-1)),e={none:0,size:0,speed:0,shake:0,spin:0,hop:0};
   for(let b=0;b<3;b++){const q=['bass','mid','high'][b];e[S[q+'To']]+=SG.E[b][f]*S[q+'Amt']/100}
-  const c0=AM*SD.c[f],tn=AM*SD.t[f],dp=AM*SD.d[f],held=AM>.2&&SD.f[f],ca=c0*(1-Math.min(1,tn*1.3)),boom=SD.a[f]>=0?dp*Math.exp(-SD.a[f]/10):0;
+  const hk=song.O?clamp((song.O[f]-.3)*2,0,1):0,c0=AM*SD.c[f]*(1-.85*hk),tn=AM*SD.t[f],dp=AM*SD.d[f],held=AM>.2&&SD.f[f]&&hk<.5,ca=c0*(1-Math.min(1,tn*1.3)),boom=SD.a[f]>=0?dp*Math.exp(-SD.a[f]/10):0;
   e.size*=(1-.65*c0)*(1+1.1*dp);e.shake=held?0:e.shake*(1-.95*ca)*(1+1.2*dp)+tn*tn*.5;e.speed*=1-.85*ca;const go=(1-.84*ca)*(1+2.2*tn)*(1+1.5*dp)*(held?.04:1),reach=1-.3*ca-.8*tn,grow=(1-.2*ca)*(1-.45*tn)*(1+boom*.9),twist=tn*tn*.22*Math.sin(i*.55);
   vis[i]=held?.05:Math.max(.05,(1-.75*ca)*(1-.5*tn));if(AM&&SD.a[f]>=0&&SD.a[f]<BURST){da[i]=SD.a[f];ds[i]=dp}
   if(tn>.06){roll+=(1.5+4.5*tn)/FPS;if(roll>=1){roll-=1;hit=true}} // the build-up rolls faster and faster, like a snare

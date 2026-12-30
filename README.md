@@ -61,3 +61,4 @@ Matyas Snow is the author's own typeface. It is not open source: all rights rese
 
 ## Version 12
 - Beat grid (Song tab, off by default): Beat This! (Foscarin, Schlüter, Widmer, JKU Linz, ISMIR 2024, MIT licence), model final0, finds every beat and the first beat of each bar. It runs in the browser in a worker through @jgorset/beat-this (MIT) and ONNX Runtime Web, all served from this site (`ort/`), with a fallback that runs without a worker. The 83 MB model is in `models/` in three parts and is kept in the browser after the first download. The picture's punch, beat counts and colour changes then follow the grid; with the grid off, the sound analysis is exactly as before. Licences: `models/LICENSE-beat-this.txt`.
+- Hits: the analysis also finds sudden new sound across the spectrum. A drop now starts at its first big hit instead of where the loud part settles, and strong hits come through quiet parts and the held breath before a drop.

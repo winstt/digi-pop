@@ -5,7 +5,7 @@ import asyncio, contextlib, os
 from playwright.async_api import async_playwright
 HOOK = ("self.TT={analyse:(...a)=>analyse(...a),use(s){SRC.song=s;s.id='song';return pickSound('song')},"
         "get s(){return song},get sim(){return sim},build:()=>build(),set:(...a)=>set(...a),get S(){return S},"
-        "P:(w,h)=>new Painter(w,h,S,sim)};")
+        "words:t=>words(t),P:(w,h)=>new Painter(w,h,S,sim)};")
 @contextlib.asynccontextmanager
 async def page(app_js='app.js', url='http://localhost:8123/'):
     """Yields (page, errors). app_js may be another file, to compare an old build with a new one."""

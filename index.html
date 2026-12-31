@@ -4,7 +4,7 @@
 <meta name="claude:search" content="DIGI POP, a pop art animation studio for logos, photos, short videos and words. Pictures and text are thresholded to solid shapes and stamped into trails of coloured echoes from up to five starting points, or sent out as rings like water. Follows bass, mids and highs of a song or live sound, and reacts to quiet parts, build-ups and drops. Animated GIFs. Has a clean show mode for a projector or LED wall, and exports MP4 and PNG. White page with navy, hot pink, green and khaki. Also: music visualizer, VJ tool, lyrics visuals.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=28"></head><body><div id="app">
+<link rel="stylesheet" href="style.css?v=29"></head><body><div id="app">
 <section id="stage" aria-label="Preview">
  <header><h1><img src="logo.png" width="960" height="142" alt="DIGI POP"></h1><label class="file big" for="file">Add</label><button id="shuffle">Shuffle</button><button id="undo" disabled>Undo</button><button data-show>Show</button></header>
  <div id="view"><canvas id="cv" width="1080" height="1080" role="img" aria-label="Animated preview. Drag to move the artwork, double click to centre it."></canvas><div id="dots" aria-hidden="true"></div><div id="black" hidden></div><div id="busy" role="status" hidden></div></div>
@@ -25,7 +25,8 @@
   <p id="noart" class="info" hidden>Nothing here yet. Add an image or words.</p><div id="strip"></div><button id="itall0" class="wide">Remove everything</button>
   <div id="swapbox"><h3>Switching between them</h3><div id="g-swap"></div></div>
   <div class="box" id="itembox"><h3 id="itname"></h3><div class="row"><button id="itl" aria-label="Move earlier">Earlier</button><button id="itr" aria-label="Move later">Later</button><button id="itx">Remove</button></div>
-   <div id="txtbox"><h3>Words</h3><textarea class="in" id="txt" rows="5" aria-label="Words" spellcheck="false"></textarea><p>One line per phrase. Lyrics with times, such as [00:12.50], follow the song by themselves.</p><div id="g-txt"></div>
+   <div id="txtbox"><h3>Words</h3><textarea class="in" id="txt" rows="5" aria-label="Words" spellcheck="false"></textarea><p>One line per phrase. Lyrics with times, such as [00:12.50], follow the song by themselves.</p>
+    <div class="box"><h3>Find the lyrics</h3><form id="lyf"><label class="vh" for="lyq">Artist and title</label><input class="in" id="lyq" maxlength="120" placeholder="Artist and title" autocomplete="off"><button id="lygo">Find</button></form><p id="lymsg" role="status"></p><div class="f" id="lyver" hidden><label for="lysel">Version</label><select id="lysel"></select></div><p>From LRCLIB, an open library written by its users. Only what you type here is sent. To publish a video with someone else’s lyrics you may need their permission.</p></div><div id="g-txt"></div>
     <button id="fontup" class="wide gap">Upload my own font</button><p id="fontmsg" class="msg" hidden></p>
     <div id="tapbox"><button id="taptime" class="wide gap">Tap the lines in time</button><p id="tapinfo" role="status">Plays the song from the start. Tap once at the start of every line.</p></div>
     <div id="sperow"><div class="f"><label for="splang">Language</label><select id="splang"><option value="cs-CZ">Čeština</option><option value="en-US">English</option><option value="sk-SK">Slovenčina</option><option value="de-DE">Deutsch</option><option value="es-ES">Español</option><option value="fr-FR">Français</option></select></div><button id="spgo" class="wide gap" aria-pressed="false">Listen to the voice</button><p id="spmsg" role="status">Not listening.</p></div></div>
@@ -55,7 +56,7 @@
    <button id="tapgo" class="big wide gap">Tap the beat</button><p id="tapmsg" role="status">Tap on every beat. It starts after 4 taps. Keep going until it says locked, about 20 to 30 taps.</p><div class="f"><label for="tapbpm">BPM, if you know it</label><input class="in" id="tapbpm" inputmode="decimal" autocomplete="off" placeholder="128"></div>
    <div id="tapon" hidden><h3>Play the song with it</h3><div class="tapm"><button data-tap="quiet">Quiet</button><button data-tap="build">Build-up</button><button data-tap="drop">Drop</button><button data-tap="groove">Normal</button></div><button id="tapvid" class="big wide gap">Make a video of this</button></div><button id="tapstop" class="wide gap" hidden>Stop</button>
    <details id="listenbox"><summary>Or let it listen</summary><p id="streamhow" style="margin:0 0 10px"></p><button id="golisten" class="wide">Listen</button><button id="golisten0" class="wide gap" hidden>Stop listening</button></details></div>
-  <div id="songpart"><div id="g-src"></div><p id="sn"></p>
+  <div id="songpart"><div id="g-src"></div><p id="sn"></p><button id="lyvideo" class="wide gap" hidden>Make a lyrics video</button>
   <h3>Part of the song</h3><p style="margin:0">Drag the two handles under the preview, or type the exact times.</p>
   <div class="f2"><label>Starts<input class="in" id="from" inputmode="decimal" autocomplete="off"></label><label>Ends<input class="in" id="to" inputmode="decimal" autocomplete="off"></label></div>
   <div class="row gap" id="lens"></div><button id="loud" class="wide gap">Find the loudest part</button></div>
@@ -76,5 +77,5 @@
 <input class="vh" id="filefont" type="file" accept=".ttf,.otf,.woff,.woff2" tabindex="-1" aria-label="Font file">
 <div id="shb" role="toolbar" aria-label="Show controls"><button id="shx">End</button><button id="shp" aria-label="Previous preset">Back</button><button id="shq" aria-label="Next preset">Next</button><button id="shf">Shuffle</button><button id="shk">Black</button><span id="shn"></span><span id="shtap" hidden><button data-tap="quiet">Quiet</button><button data-tap="build">Build-up</button><button data-tap="drop">Drop</button><button data-tap="groove">Normal</button></span></div>
 <div id="drop" hidden>Drop images, videos or a song</div>
-<script src="mp4-muxer.js?v=28"></script><script src="fonts.js?v=28"></script><script src="sample.js?v=28"></script><script src="director.js?v=28"></script>
-<script src="app.js?v=28"></script></body></html>
+<script src="mp4-muxer.js?v=29"></script><script src="fonts.js?v=29"></script><script src="sample.js?v=29"></script><script src="director.js?v=29"></script><script src="lyrics.js?v=29"></script>
+<script src="app.js?v=29"></script></body></html>

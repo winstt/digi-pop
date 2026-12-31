@@ -71,3 +71,8 @@ Matyas Snow is the author's own typeface. It is not open source: all rights rese
 - Every effect has its own lane: spikes follow the highs, echoes how busy the song is, size the bass, the number of outlines the loudness. Each can sink and rise by itself inside a part.
 - Mirrors, a third choice in the Director: as set, a mandala on the big moments, or a mirror for each kind of part. The slice follows the artwork, so it is never empty.
 - The parts found are buttons: one tap cuts that part out in the chosen length. A clip is always directed as a piece of the whole song.
+
+## Version 15
+- Lyrics (Artwork, Words, or "Make a lyrics video" in the Song tab): the artist and title are read from the MP3 tag or the file name and looked up in [LRCLIB](https://lrclib.net), an open community library that needs no key. The version closest in length to the song is used first; others can be chosen. Only the search text is sent, and only when the search is pressed. No lyrics are stored in this repository.
+- Times by the line `[00:12.50]` and by the word `<00:12.80>` are read. Where only lines have times, the words inside are spread by their syllables. Long timed lines wrap into rows. "Words earlier or later" moves all of them together.
+- `lyrics.js`: tags, search, ranking and the word times.

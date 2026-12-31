@@ -75,4 +75,5 @@ Matyas Snow is the author's own typeface. It is not open source: all rights rese
 ## Version 15
 - Lyrics (Artwork, Words, or "Make a lyrics video" in the Song tab): the artist and title are read from the MP3 tag or the file name and looked up in [LRCLIB](https://lrclib.net), an open community library that needs no key. The version closest in length to the song is used first; others can be chosen. Only the search text is sent, and only when the search is pressed. No lyrics are stored in this repository.
 - Times by the line `[00:12.50]` and by the word `<00:12.80>` are read. Where only lines have times, the words inside are spread by their syllables. Long timed lines wrap into rows. "Words earlier or later" moves all of them together.
+- When the chosen part of the song has no words in it, it moves to just before the first line.
 - `lyrics.js`: tags, search, ranking and the word times.

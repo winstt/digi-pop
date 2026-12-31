@@ -50,7 +50,7 @@ h1 img{display:block;width:100%;height:auto}
 #tabs>div{display:flex;flex:3 1 auto;background:var(--g)}#tabs>div+div{border-left:2px solid var(--navy)}#tabs .g-c{flex-grow:2}#tabs .g-e{flex-grow:1}
 #tabs button{flex:1 1 auto;min-height:44px;padding:0 8px;border:0;background:none;color:var(--navy);font-size:11.5px;white-space:nowrap;-webkit-text-stroke:.04em currentColor}
 #tabs button[aria-selected=true]{background:var(--navy);color:var(--g)}#tabs .g-a button[aria-selected=true]{color:#fff}@media(hover:hover){#tabs button:not([aria-selected=true]):hover{background:var(--white);color:var(--navy)}}
-#panel{grid-area:panel;min-height:0;overflow-y:auto;background:color-mix(in srgb,var(--g) 13%,#fff);container-type:inline-size}
+#panel{position:relative;grid-area:panel;min-height:0;overflow-y:auto;background:color-mix(in srgb,var(--g) 13%,#fff);container-type:inline-size}
 #panel>section{padding:16px 16px 32px;columns:330px;column-gap:32px}#panel>section>.lab{column-span:all;margin-bottom:10px;--lf:var(--navy);--lb:var(--g)}
 .f,.t,.row,.txs,.pals,.cols,.c1,.two,.f2,.pt,.band,#mybox,#paste,#strip,p,h3,details{break-inside:avoid}h3{break-after:avoid}#panel>section>.lab+*{margin-top:0}#panel>section>button.gap,#panel>section>.row.gap{margin-top:8px}
 details{border:1px solid var(--navy);margin-top:12px;padding:0 12px;background:#fff}summary{padding:12px 0;cursor:pointer;text-transform:uppercase;font-size:12px}details ol{margin:0 0 10px;padding-left:20px;font-size:13px}details li{margin-bottom:6px}

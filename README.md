@@ -77,3 +77,6 @@ Matyas Snow is the author's own typeface. It is not open source: all rights rese
 - Times by the line `[00:12.50]` and by the word `<00:12.80>` are read. Where only lines have times, the words inside are spread by their syllables. Long timed lines wrap into rows. "Words earlier or later" moves all of them together.
 - When the chosen part of the song has no words in it, it moves to just before the first line.
 - `lyrics.js`: tags, search, ranking and the word times.
+
+## Version 16
+- Adjust the times (Artwork, Words, when the lyrics have times): a strip above the sound shows every word, or every line, as a block with its time. Drag a block, or use Earlier and Later in steps of 0.05 s. It moves only that word, its whole line, or everything after it, and never past its neighbours. After a move the song plays from one second before it. The new times are written into the text, so they are kept, can be copied and undone.

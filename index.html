@@ -4,12 +4,14 @@
 <meta name="claude:search" content="DIGI POP, a pop art animation studio for logos, photos, short videos and words. Pictures and text are thresholded to solid shapes and stamped into trails of coloured echoes from up to five starting points, or sent out as rings like water. Follows bass, mids and highs of a song or live sound, and reacts to quiet parts, build-ups and drops. Animated GIFs. Has a clean show mode for a projector or LED wall, and exports MP4 and PNG. White page with navy, hot pink, green and khaki. Also: music visualizer, VJ tool, lyrics visuals.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=30"></head><body><div id="app">
+<link rel="stylesheet" href="style.css?v=31"></head><body><div id="app">
 <section id="stage" aria-label="Preview">
  <header><h1><img src="logo.png" width="960" height="142" alt="DIGI POP"></h1><label class="file big" for="file">Add</label><button id="shuffle">Shuffle</button><button id="undo" disabled>Undo</button><button data-show>Show</button></header>
  <div id="view"><canvas id="cv" width="1080" height="1080" role="img" aria-label="Animated preview. Drag to move the artwork, double click to centre it."></canvas><div id="dots" aria-hidden="true"></div><div id="black" hidden></div><div id="busy" role="status" hidden></div></div>
  <div id="bar"><div class="ctl"><button id="play" aria-pressed="false">Play</button><button id="snd" aria-pressed="false">Sound</button></div>
   <canvas id="tl0" role="img" aria-label="Whole song. Drag the frame to move the part that is used."></canvas>
+  <div id="lyctl" hidden><span id="lyinfo" role="status"></span><button id="lyb" aria-label="Move it earlier by 0.05 seconds">Earlier</button><button id="lyn" aria-label="Move it later by 0.05 seconds">Later</button><select id="lyhow" aria-label="What moves"></select><button id="lydone">Done</button></div>
+  <canvas id="tlw" tabindex="0" role="application" aria-label="The words in time. Left and right arrows choose a word, the buttons Earlier and Later move it." hidden></canvas>
   <canvas id="tl1" role="img" aria-label="The chosen part, enlarged. Drag the two handles to set where it starts and ends."></canvas>
   <div class="ends"><div>Starts<b id="t-a"></b></div><div>Now<b id="t-n"></b></div><div>Ends<b id="t-b"></b></div><div>Part / song<b id="t-l"></b></div></div></div>
 </section>
@@ -26,7 +28,7 @@
   <div id="swapbox"><h3>Switching between them</h3><div id="g-swap"></div></div>
   <div class="box" id="itembox"><h3 id="itname"></h3><div class="row"><button id="itl" aria-label="Move earlier">Earlier</button><button id="itr" aria-label="Move later">Later</button><button id="itx">Remove</button></div>
    <div id="txtbox"><h3>Words</h3><textarea class="in" id="txt" rows="5" aria-label="Words" spellcheck="false"></textarea><p>One line per phrase. Lyrics with times, such as [00:12.50], follow the song by themselves.</p>
-    <div class="box"><h3>Find the lyrics</h3><form id="lyf"><label class="vh" for="lyq">Artist and title</label><input class="in" id="lyq" maxlength="120" placeholder="Artist and title" autocomplete="off"><button id="lygo">Find</button></form><p id="lymsg" role="status"></p><div class="f" id="lyver" hidden><label for="lysel">Version</label><select id="lysel"></select></div><p>From LRCLIB, an open library written by its users. Only what you type here is sent. To publish a video with someone else’s lyrics you may need their permission.</p></div><div id="g-txt"></div>
+    <div class="box"><h3>Find the lyrics</h3><form id="lyf"><label class="vh" for="lyq">Artist and title</label><input class="in" id="lyq" maxlength="120" placeholder="Artist and title" autocomplete="off"><button id="lygo">Find</button></form><p id="lymsg" role="status"></p><div class="f" id="lyver" hidden><label for="lysel">Version</label><select id="lysel"></select></div><p>From LRCLIB, an open library written by its users. Only what you type here is sent. To publish a video with someone else’s lyrics you may need their permission.</p></div><button id="lyadj" class="wide gap" aria-pressed="false" hidden>Adjust the times</button><div id="g-txt"></div>
     <button id="fontup" class="wide gap">Upload my own font</button><p id="fontmsg" class="msg" hidden></p>
     <div id="tapbox"><button id="taptime" class="wide gap">Tap the lines in time</button><p id="tapinfo" role="status">Plays the song from the start. Tap once at the start of every line.</p></div>
     <div id="sperow"><div class="f"><label for="splang">Language</label><select id="splang"><option value="cs-CZ">Čeština</option><option value="en-US">English</option><option value="sk-SK">Slovenčina</option><option value="de-DE">Deutsch</option><option value="es-ES">Español</option><option value="fr-FR">Français</option></select></div><button id="spgo" class="wide gap" aria-pressed="false">Listen to the voice</button><p id="spmsg" role="status">Not listening.</p></div></div>
@@ -77,5 +79,5 @@
 <input class="vh" id="filefont" type="file" accept=".ttf,.otf,.woff,.woff2" tabindex="-1" aria-label="Font file">
 <div id="shb" role="toolbar" aria-label="Show controls"><button id="shx">End</button><button id="shp" aria-label="Previous preset">Back</button><button id="shq" aria-label="Next preset">Next</button><button id="shf">Shuffle</button><button id="shk">Black</button><span id="shn"></span><span id="shtap" hidden><button data-tap="quiet">Quiet</button><button data-tap="build">Build-up</button><button data-tap="drop">Drop</button><button data-tap="groove">Normal</button></span></div>
 <div id="drop" hidden>Drop images, videos or a song</div>
-<script src="mp4-muxer.js?v=30"></script><script src="fonts.js?v=30"></script><script src="sample.js?v=30"></script><script src="director.js?v=30"></script><script src="lyrics.js?v=30"></script>
-<script src="app.js?v=30"></script></body></html>
+<script src="mp4-muxer.js?v=31"></script><script src="fonts.js?v=31"></script><script src="sample.js?v=31"></script><script src="director.js?v=31"></script><script src="lyrics.js?v=31"></script>
+<script src="app.js?v=31"></script></body></html>

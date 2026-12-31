@@ -80,3 +80,7 @@ Matyas Snow is the author's own typeface. It is not open source: all rights rese
 
 ## Version 16
 - Adjust the times (Artwork, Words, when the lyrics have times): a strip above the sound shows every word, or every line, as a block with its time. Drag a block, or use Earlier and Later in steps of 0.05 s. It moves only that word, its whole line, or everything after it, and never past its neighbours. After a move the song plays from one second before it. The new times are written into the text, so they are kept, can be copied and undone.
+
+## Version 17
+- Much faster playback, above all in Firefox and Zen, with fading, long lyrics and edges that follow the sound. Fading echoes are laid down at their own strength instead of wiping the whole picture once per echo; edges that follow the sound are drawn straight on the picture; the sound graph is drawn once and only the playhead moves; lyrics are no longer put together again in every frame.
+- While it plays, the preview gets coarser if the computer cannot keep up. A paused picture and every export stay at full quality.
